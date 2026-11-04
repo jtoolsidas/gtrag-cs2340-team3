@@ -2,6 +2,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from .models import Dataset, Document
 from .forms import DatasetForm, DocumentForm
 
+from datasets.services.chunk_service import save_document_chunks
+
 from datasets.services.document_processor import extract_text
 from django.contrib import messages
 
@@ -43,9 +45,16 @@ def upload_document(request, dataset_id):
             document.dataset = dataset
             document.save()
 
-            try:
+            try:    
                 document.extracted_text = extract_text(document.file.path)
                 document.save(update_fields=["extracted_text"])
+
+                chunk_count = save_document_chunks(document)
+
+                document.status = "indexed"
+                document.error_message = ""
+                document.save(update_fields=["status", "error_message"])
+
                 messages.success(
                     request,
                     f'"{document.title}" uploaded and its text extracted successfully.',
