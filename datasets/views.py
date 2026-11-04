@@ -1,9 +1,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Dataset, Document
 from .forms import DatasetForm, DocumentForm
-
+from datasets.services.vector_store import index_chunks
 from datasets.services.chunk_service import save_document_chunks
-
 from datasets.services.document_processor import extract_text
 from django.contrib import messages
 
