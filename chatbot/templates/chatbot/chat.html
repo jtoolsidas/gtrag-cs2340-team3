@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 0 20px;
+            line-height: 1.6;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 24px 0;
+        }
+
+        select, textarea, button {
+            padding: 10px;
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 90px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .error {
+            color: #b00020;
+        }
+
+        .result {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 0;
+        }
+
+        .metadata {
+            color: #555;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>RAG Chatbot</h1>
+    <p>Select a dataset and ask a question about its documents.</p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label for="dataset_id">Dataset</label>
+        <select id="dataset_id" name="dataset_id" required>
+            <option value="">Select a dataset</option>
+            {% for dataset in datasets %}
+                <option
+                    value="{{ dataset.id }}"
+                    {% if selected_dataset_id == dataset.id|stringformat:"s" %}
+                        selected
+                    {% endif %}
+                >
+                    {{ dataset.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="question">Your question</label>
+        <textarea
+            id="question"
+            name="question"
+            placeholder="Ask something about your documents..."
+            required
+        >{{ question }}</textarea>
+
+        <button type="submit">Search documents</button>
+    </form>
+
+    {% if error_message %}
+        <p class="error">{{ error_message }}</p>
+    {% endif %}
+
+    {% if results %}
+        <h2>Relevant document passages</h2>
+
+        {% for result in results %}
+            <section class="result">
+                <h3>{{ result.title }}</h3>
+                <p class="metadata">
+                    Chunk {{ result.chunk_index }} |
+                    Distance: {{ result.distance|floatformat:4 }}
+                </p>
+                <p>{{ result.content }}</p>
+            </section>
+        {% endfor %}
+    {% endif %}
+</body>
+</html>

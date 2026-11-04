@@ -47,12 +47,14 @@ def upload_document(request, dataset_id):
             try:    
                 document.extracted_text = extract_text(document.file.path)
                 document.save(update_fields=["extracted_text"])
-
                 chunk_count = save_document_chunks(document)
+
+                indexed_count = index_chunks(document)
 
                 document.status = "indexed"
                 document.error_message = ""
                 document.save(update_fields=["status", "error_message"])
+
 
                 messages.success(
                     request,
