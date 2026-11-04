@@ -1,0 +1,26 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dataset Management</title>
+</head>
+<body>
+    <h1>Dataset Management</h1>
+
+    <p><a href="{% url 'create_dataset' %}">+ Create Dataset</a></p>
+    <p><a href="/">Go to Chatbot</a></p>
+
+    {% for dataset in datasets %}
+        <hr>
+        <h2>{{ dataset.name }}</h2>
+        <p>{{ dataset.description|default:"No description" }}</p>
+        <p>Documents: {{ dataset.documents.count }}</p>
+        <a href="{% url 'upload_document' dataset.id %}">
+            Upload Document
+        </a>
+    {% empty %}
+        <p>No datasets yet. Create your first dataset!</p>
+    {% endfor %}
+</body>
+</html>

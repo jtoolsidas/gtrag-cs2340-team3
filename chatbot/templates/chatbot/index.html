@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f5f7fb;
+        }
+
+        h1 { color: #243b53; }
+
+        #chat {
+            background: white;
+            border: 1px solid #d9e2ec;
+            border-radius: 10px;
+            padding: 16px;
+            min-height: 300px;
+            margin-bottom: 16px;
+        }
+
+        .message {
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            white-space: pre-wrap;
+        }
+
+        .user { background: #d9eaff; }
+        .bot { background: #edf2f7; }
+
+        form { display: flex; gap: 10px; }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #bcccdc;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 12px 18px;
+            background: #2457c5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Dataset RAG Chatbot</h1>
+    <p>Ask questions about your dataset.</p>
+
+    <div id="chat" aria-live="polite">
+        <div class="message bot">
+            Hello! Your chatbot interface is ready.
+            Document-based answers will be connected next.
+        </div>
+    </div>
+
+    <form id="chat-form">
+        <input
+            id="question"
+            type="text"
+            placeholder="Type your question..."
+            required
+        >
+        <button type="submit">Send</button>
+    </form>
+
+    <script>
+        const form = document.getElementById("chat-form");
+        const questionInput = document.getElementById("question");
+        const chat = document.getElementById("chat");
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const question = questionInput.value.trim();
+            if (!question) return;
+
+            const message = document.createElement("div");
+            message.className = "message user";
+            message.textContent = "You: " + question;
+            chat.appendChild(message);
+
+            const reply = document.createElement("div");
+            reply.className = "message bot";
+            reply.textContent =
+                "Your question has been received. " +
+                "Document retrieval and AI answers are our next step.";
+            chat.appendChild(reply);
+
+            questionInput.value = "";
+            chat.scrollTop = chat.scrollHeight;
+        });
+    </script>
+</body>
+</html>
+
