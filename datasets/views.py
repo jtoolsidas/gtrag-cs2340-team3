@@ -2,6 +2,9 @@ from django.shortcuts import render, redirect, get_object_or_404
 from .models import Dataset, Document
 from .forms import DatasetForm, DocumentForm
 
+from datasets.services.document_processor import extract_text
+from django.contrib import messages
+
 
 def dataset_dashboard(request):
     datasets = Dataset.objects.all().order_by("-updated_at")
@@ -28,15 +31,36 @@ def create_dataset(request):
     )
 
 
+
 def upload_document(request, dataset_id):
     dataset = get_object_or_404(Dataset, id=dataset_id)
 
     if request.method == "POST":
         form = DocumentForm(request.POST, request.FILES)
+
         if form.is_valid():
             document = form.save(commit=False)
             document.dataset = dataset
             document.save()
+
+            try:
+                document.extracted_text = extract_text(document.file.path)
+                document.save(update_fields=["extracted_text"])
+                messages.success(
+                    request,
+                    f'"{document.title}" uploaded and its text extracted successfully.',
+                )
+            
+            except Exception as error:
+                document.status = "failed"
+                document.error_message = str(error)
+                document.save(update_fields=["status", "error_message"])
+                messages.error(
+                    request,
+                    f'Could not extract text from "{document.title}".',
+                )
+
+
             return redirect("dataset_dashboard")
     else:
         form = DocumentForm()
