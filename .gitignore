@@ -15,3 +15,14 @@ staticfiles/
 
 # Environment variables
 .env
+
+# Chroma vector database
+chroma_db/
+
+# Uploaded documents
+media/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
