@@ -1,0 +1,28 @@
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+.venv-*/
+venv/
+
+# Django
+db.sqlite3
+media/
+staticfiles/
+
+# Environment variables
+.env
+
+# Chroma vector database
+chroma_db/
+
+# Uploaded documents
+media/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/

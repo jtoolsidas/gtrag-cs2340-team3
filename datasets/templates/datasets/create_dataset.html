@@ -1,0 +1,19 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Dataset</title>
+</head>
+<body>
+    <h1>Create a Dataset</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Create Dataset</button>
+    </form>
+
+    <p><a href="{% url 'dataset_dashboard' %}">Back to datasets</a></p>
+</body>
+</html>
