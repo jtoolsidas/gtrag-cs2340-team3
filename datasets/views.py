@@ -58,8 +58,8 @@ def upload_document(request, dataset_id):
                         document.source_url
                     )
 
-                # Save extracted text.
-                document.extracted_text = extracted_text
+                # Save cleaned extracted text.
+                document.extracted_text = clean_text(extracted_text)
                 document.save(update_fields=["extracted_text"])
 
                 # Split text into chunks.
