@@ -3,17 +3,84 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Upload Document</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Document</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        input, select, textarea, button {
+            padding: 10px;
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .source-field {
+            display: none;
+        }
+    </style>
 </head>
 <body>
-    <h1>Upload to {{ dataset.name }}</h1>
+    <h1>Add to {{ dataset.name }}</h1>
 
-    <form method="post" enctype="multipart/form-data">
+    <form method="POST" enctype="multipart/form-data">
         {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Upload Document</button>
+
+        <div>
+            <label for="id_title">Document title</label>
+            {{ form.title }}
+            {{ form.title.errors }}
+        </div>
+
+        <div>
+            <label for="id_source_type">Source type</label>
+            {{ form.source_type }}
+            {{ form.source_type.errors }}
+        </div>
+
+        <div id="file-field" class="source-field">
+            <label for="id_file">Upload PDF or TXT</label>
+            {{ form.file }}
+            {{ form.file.errors }}
+        </div>
+
+        <div id="url-field" class="source-field">
+            <label for="id_source_url">Website URL</label>
+            {{ form.source_url }}
+            {{ form.source_url.errors }}
+        </div>
+
+        <button type="submit">Add to dataset</button>
     </form>
 
-    <p><a href="{% url 'dataset_dashboard' %}">Back to datasets</a></p>
+    <script>
+        const sourceType = document.getElementById("id_source_type");
+        const fileField = document.getElementById("file-field");
+        const urlField = document.getElementById("url-field");
+
+        function updateSourceFields() {
+            const isFile = sourceType.value === "file";
+
+            fileField.style.display = isFile ? "block" : "none";
+            urlField.style.display = isFile ? "none" : "block";
+        }
+
+        sourceType.addEventListener("change", updateSourceFields);
+
+        updateSourceFields();
+    </script>
 </body>
 </html>

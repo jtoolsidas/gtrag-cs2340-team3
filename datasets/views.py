@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from datasets.services.webpage_processor import extract_webpage_text
 from .models import Dataset, Document
 from .forms import DatasetForm, DocumentForm
 from datasets.services.vector_store import index_chunks
@@ -33,6 +34,7 @@ def create_dataset(request):
 
 
 
+
 def upload_document(request, dataset_id):
     dataset = get_object_or_404(Dataset, id=dataset_id)
 
@@ -44,34 +46,55 @@ def upload_document(request, dataset_id):
             document.dataset = dataset
             document.save()
 
-            try:    
-                document.extracted_text = extract_text(document.file.path)
+            try:
+                document.status = "processing"
+                document.save(update_fields=["status"])
+
+                # Extract text based on the source type.
+                if document.source_type == "file":
+                    extracted_text = extract_text(document.file.path)
+                else:
+                    extracted_text = extract_webpage_text(
+                        document.source_url
+                    )
+
+                # Save extracted text.
+                document.extracted_text = extracted_text
                 document.save(update_fields=["extracted_text"])
+
+                # Split text into chunks.
                 chunk_count = save_document_chunks(document)
 
-                indexed_count = index_chunks(document)
+                # Generate embeddings and store chunks in Chroma.
+                index_chunks(document)
 
+                # Mark document as successfully indexed.
                 document.status = "indexed"
                 document.error_message = ""
-                document.save(update_fields=["status", "error_message"])
-
+                document.save(
+                    update_fields=["status", "error_message"]
+                )
 
                 messages.success(
                     request,
-                    f'"{document.title}" uploaded and its text extracted successfully.',
+                    f'"{document.title}" was successfully processed '
+                    f'into {chunk_count} chunks.'
                 )
-            
+
             except Exception as error:
                 document.status = "failed"
                 document.error_message = str(error)
-                document.save(update_fields=["status", "error_message"])
-                messages.error(
-                    request,
-                    f'Could not extract text from "{document.title}".',
+                document.save(
+                    update_fields=["status", "error_message"]
                 )
 
+                messages.error(
+                    request,
+                    f'Could not process "{document.title}": {error}'
+                )
 
             return redirect("dataset_dashboard")
+
     else:
         form = DocumentForm()
 

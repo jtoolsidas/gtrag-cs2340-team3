@@ -12,22 +12,43 @@ class DatasetForm(forms.ModelForm):
 class DocumentForm(forms.ModelForm):
     class Meta:
         model = Document
-        fields = ["title", "file"]
+        fields = ["title", "source_type", "file", "source_url"]
 
-    def clean_file(self):
-        uploaded_file = self.cleaned_data["file"]
+    def clean(self):
+        cleaned_data = super().clean()
 
-        allowed_extensions = [".pdf", ".txt"]
-        extension = "." + uploaded_file.name.rsplit(".", 1)[-1].lower()
+        source_type = cleaned_data.get("source_type")
+        uploaded_file = cleaned_data.get("file")
+        source_url = cleaned_data.get("source_url")
 
-        if extension not in allowed_extensions:
-            raise forms.ValidationError(
-                "Only PDF and TXT files are supported."
-            )
+        if source_type == "file":
+            if not uploaded_file:
+                self.add_error("file", "Please upload a PDF or TXT file.")
 
-        if uploaded_file.size > 10 * 1024 * 1024:
-            raise forms.ValidationError(
-                "File size must be 10 MB or smaller."
-            )
+            if uploaded_file:
+                extension = uploaded_file.name.split(".")[-1].lower()
 
-        return uploaded_file
+                if extension not in ["pdf", "txt"]:
+                    self.add_error(
+                        "file",
+                        "Only PDF and TXT files are supported."
+                    )
+
+                if uploaded_file.size > 10 * 1024 * 1024:
+                    self.add_error(
+                        "file",
+                        "File size cannot exceed 10 MB."
+                    )
+
+            cleaned_data["source_url"] = ""
+
+        elif source_type == "url":
+            if not source_url:
+                self.add_error(
+                    "source_url",
+                    "Please enter a website URL."
+                )
+
+            cleaned_data["file"] = None
+
+        return cleaned_data

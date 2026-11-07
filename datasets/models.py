@@ -1,4 +1,3 @@
-from django.db import models
 
 from django.db import models
 
@@ -8,8 +7,6 @@ class Dataset(models.Model):
     description = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    extracted_text = models.TextField(blank=True)
-
 
     def __str__(self):
         return self.name
@@ -23,19 +20,42 @@ class Document(models.Model):
         ("failed", "Failed"),
     ]
 
+    SOURCE_CHOICES = [
+        ("file", "Uploaded File"),
+        ("url", "Website URL"),
+    ]
+
     dataset = models.ForeignKey(
         Dataset,
         on_delete=models.CASCADE,
         related_name="documents",
     )
+
     title = models.CharField(max_length=255)
-    file = models.FileField(upload_to="documents/")
+
+    # A document can come from a file OR a website.
+    source_type = models.CharField(
+        max_length=10,
+        choices=SOURCE_CHOICES,
+        default="file",
+    )
+
+    file = models.FileField(
+        upload_to="documents/",
+        blank=True,
+        null=True,
+    )
+
+    source_url = models.URLField(blank=True)
+
     extracted_text = models.TextField(blank=True)
+
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
         default="pending",
     )
+
     error_message = models.TextField(blank=True)
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
