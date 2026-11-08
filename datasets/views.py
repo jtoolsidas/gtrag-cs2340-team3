@@ -5,6 +5,7 @@ from .forms import DatasetForm, DocumentForm
 from datasets.services.vector_store import index_chunks
 from datasets.services.chunk_service import save_document_chunks
 from datasets.services.document_processor import extract_text
+from datasets.services.text_cleaner import clean_text
 from django.contrib import messages
 
 
@@ -58,8 +59,8 @@ def upload_document(request, dataset_id):
                         document.source_url
                     )
 
-                # Save extracted text.
-                document.extracted_text = extracted_text
+                # Save cleaned extracted text.
+                document.extracted_text = clean_text(extracted_text)
                 document.save(update_fields=["extracted_text"])
 
                 # Split text into chunks.

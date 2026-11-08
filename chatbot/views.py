@@ -2,6 +2,7 @@
 from django.shortcuts import render
 from datasets.models import Dataset
 from datasets.services.vector_store import search_chunks
+from datasets.services.text_cleaner import clean_text
 
 
 def chat_view(request):
