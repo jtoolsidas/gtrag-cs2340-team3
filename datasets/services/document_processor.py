@@ -1,7 +1,28 @@
 
 from pathlib import Path
+from io import BytesIO
 
 from pypdf import PdfReader
+
+
+def extract_uploaded_text(uploaded_file, content):
+    """Extract text from an in-memory PDF or TXT upload without storing it."""
+    extension = Path(uploaded_file.name).suffix.lower()
+
+    if extension == ".pdf":
+        reader = PdfReader(BytesIO(content))
+        text = "\n".join(page.extract_text() or "" for page in reader.pages)
+    elif extension == ".txt":
+        text = content.decode("utf-8", errors="replace")
+    else:
+        raise ValueError("Only PDF and TXT files are supported.")
+
+    if not text.strip():
+        raise ValueError(
+            f'No readable text was found in "{uploaded_file.name}".'
+        )
+
+    return text
 
 
 def extract_text(file_path):
