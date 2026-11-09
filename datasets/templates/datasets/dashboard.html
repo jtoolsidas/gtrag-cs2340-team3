@@ -19,6 +19,9 @@
         <a href="{% url 'upload_document' dataset.id %}">
             Upload Document
         </a>
+        <form method="get" action="{% url 'delete_dataset' dataset.id %}">
+            <button type="submit">Delete Dataset</button>
+        </form>
     {% empty %}
         <p>No datasets yet. Create your first dataset!</p>
     {% endfor %}

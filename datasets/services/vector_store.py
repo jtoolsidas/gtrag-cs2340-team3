@@ -45,6 +45,11 @@ def index_chunks(document):
     return len(chunks)
 
 
+def delete_dataset_vectors(dataset_id):
+    """Remove all Chroma entries belonging to a dataset."""
+    collection.delete(where={"dataset_id": dataset_id})
+
+
 def search_chunks(query, limit=3, dataset_id=None):
     """
     Find the most semantically relevant chunks for a question.
