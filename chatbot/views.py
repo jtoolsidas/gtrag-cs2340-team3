@@ -1,6 +1,12 @@
 
+import logging
+
 from django.shortcuts import render
 from datasets.models import Dataset
+from chatbot.services.grounded_response import generate_grounded_response
+
+
+logger = logging.getLogger(__name__)
 from datasets.services.upload_search import search_with_uploaded_documents
 
 
@@ -10,6 +16,7 @@ def chat_view(request):
     question = ""
     selected_dataset_id = ""
     error_message = ""
+    answer = ""
     uploaded_files = []
 
     if request.method == "POST":
@@ -19,35 +26,39 @@ def chat_view(request):
 
         if not question:
             error_message = "Please enter a question."
-        elif not selected_dataset_id and not uploaded_files:
-            error_message = (
-                "Select a dataset or attach a PDF/TXT document to search."
-            )
+
+        elif not selected_dataset_id:
+            error_message = "Please select a dataset."
+
         else:
             try:
-                dataset_id = None
-                if selected_dataset_id:
-                    dataset = Dataset.objects.get(id=selected_dataset_id)
-                    dataset_id = dataset.id
+                dataset = Dataset.objects.get(id=selected_dataset_id)
 
-                results = search_with_uploaded_documents(
-                    question,
-                    uploaded_files,
-                    limit=3,
-                    dataset_id=dataset_id,
+                # Retrieve documents and generate an AI answer
+                response = generate_grounded_response(
+                    question=question,
+                    dataset_id=dataset.id
                 )
+
+                answer = response["answer"]
+                results = response["sources"]
+
                 if not results:
                     error_message = (
                         "No relevant passages were found in the selected "
                         "dataset or uploaded documents."
                     )
+
             except Dataset.DoesNotExist:
                 error_message = "The selected dataset does not exist."
+
             except ValueError as error:
                 error_message = str(error)
             except Exception:
+                logger.exception("Failed to generate chatbot response")
                 error_message = (
-                    "Something went wrong while searching. Please try again."
+                    "Something went wrong while generating an answer. "
+                    "Please try again."
                 )
 
     return render(
@@ -59,6 +70,7 @@ def chat_view(request):
             "question": question,
             "selected_dataset_id": selected_dataset_id,
             "error_message": error_message,
+            "answer": answer,
             "uploaded_files": uploaded_files,
         },
     )

@@ -17,9 +17,11 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path, include
+from chatbot.testing_views import accuracy_dashboard
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("datasets/", include("datasets.urls")),
     path("", include("chatbot.urls")),
+    path("testing/", accuracy_dashboard, name="accuracy_dashboard"),
 ]
