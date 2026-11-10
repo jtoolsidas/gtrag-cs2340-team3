@@ -45,6 +45,18 @@
             margin: 16px 0;
         }
 
+        .answer-section {
+            background-color: #f5f8ff;
+            border: 1px solid #c9d7f5;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 24px 0;
+        }
+
+        .answer-section h2 {
+            margin-top: 0;
+        }
+
         .metadata {
             color: #555;
             font-size: 0.9rem;
@@ -81,24 +93,35 @@
             required
         >{{ question }}</textarea>
 
-        <button type="submit">Search documents</button>
+        <button type="submit">Ask Chatbot</button>
     </form>
 
     {% if error_message %}
         <p class="error">{{ error_message }}</p>
     {% endif %}
 
+    <!-- AI-generated answer -->
+    {% if answer %}
+        <section class="answer-section">
+            <h2>AI-Generated Answer</h2>
+            <p>{{ answer|linebreaksbr }}</p>
+        </section>
+    {% endif %}
+
+    <!-- Retrieved source passages -->
     {% if results %}
-        <h2>Relevant document passages</h2>
+        <h2>Supporting Document Passages</h2>
 
         {% for result in results %}
             <section class="result">
-                <h3>{{ result.title }}</h3>
+                <h3>[{{ forloop.counter }}] {{ result.title }}</h3>
+
                 <p class="metadata">
                     Chunk {{ result.chunk_index }} |
                     Distance: {{ result.distance|floatformat:4 }}
                 </p>
-                <p>{{ result.content }}</p>
+
+                <p>{{ result.content|linebreaksbr }}</p>
             </section>
         {% endfor %}
     {% endif %}

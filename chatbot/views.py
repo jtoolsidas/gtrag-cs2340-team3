@@ -1,8 +1,12 @@
 
+import logging
+
 from django.shortcuts import render
 from datasets.models import Dataset
-from datasets.services.vector_store import search_chunks
-from datasets.services.text_cleaner import clean_text
+from chatbot.services.grounded_response import generate_grounded_response
+
+
+logger = logging.getLogger(__name__)
 
 
 def chat_view(request):
@@ -11,6 +15,7 @@ def chat_view(request):
     question = ""
     selected_dataset_id = ""
     error_message = ""
+    answer = ""
 
     if request.method == "POST":
         question = request.POST.get("question", "").strip()
@@ -18,25 +23,37 @@ def chat_view(request):
 
         if not question:
             error_message = "Please enter a question."
+
         elif not selected_dataset_id:
             error_message = "Please select a dataset."
+
         else:
             try:
                 dataset = Dataset.objects.get(id=selected_dataset_id)
-                results = search_chunks(
-                    question,
-                    limit=3,
-                    dataset_id=dataset.id,
+
+                # Retrieve documents and generate an AI answer
+                response = generate_grounded_response(
+                    question=question,
+                    dataset_id=dataset.id
                 )
+
+                answer = response["answer"]
+                results = response["sources"]
+
                 if not results:
                     error_message = (
-                        "No indexed document chunks were found for this dataset."
+                        "No relevant document passages were found "
+                        "for this dataset."
                     )
+
             except Dataset.DoesNotExist:
                 error_message = "The selected dataset does not exist."
+
             except Exception:
+                logger.exception("Failed to generate chatbot response")
                 error_message = (
-                    "Something went wrong while searching. Please try again."
+                    "Something went wrong while generating an answer. "
+                    "Please try again."
                 )
 
     return render(
@@ -48,5 +65,6 @@ def chat_view(request):
             "question": question,
             "selected_dataset_id": selected_dataset_id,
             "error_message": error_message,
+            "answer": answer,
         },
     )

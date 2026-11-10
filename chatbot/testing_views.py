@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-
+from chatbot.services.grounded_response import generate_grounded_response
 from datasets.services.vector_store import search_chunks
 
 from .forms import AccuracyTestCaseForm
@@ -71,6 +71,73 @@ def accuracy_dashboard(request):
                     request,
                     "Unable to retrieve documents for this test.",
                 )
+
+        elif action == "run_ai":
+            test_case = get_object_or_404(
+                AccuracyTestCase,
+                pk=request.POST.get("test_id")
+            )
+
+            try:
+                response = generate_grounded_response(
+                    question=test_case.question,
+                    dataset_id=test_case.dataset_id
+                )
+
+                test_run = AccuracyTestRun.objects.create(
+                    test_case=test_case,
+                    actual_answer=response["answer"],
+                    retrieved_chunks=response["sources"],
+                    status="not_reviewed"
+                )
+
+                messages.success(
+                    request,
+                    "AI test completed successfully."
+                )
+
+                return redirect(
+                    f"{reverse('accuracy_dashboard')}?run={test_run.id}"
+                )
+
+            except Exception:
+                logger.exception("Failed to run AI accuracy test")
+                messages.error(
+                    request,
+                    "AI test failed. Please try again."
+                )
+
+        # Delete a saved test case and its runs
+        elif action == "delete_test":
+            test_case = get_object_or_404(
+                AccuracyTestCase,
+                pk=request.POST.get("test_id"),
+            )
+
+            test_case.delete()
+
+            messages.success(
+                request,
+                "Test case deleted successfully."
+            )
+
+            return redirect("accuracy_dashboard")
+
+        # Delete an individual test run
+        elif action == "delete_run":
+            test_run = get_object_or_404(
+                AccuracyTestRun,
+                pk=request.POST.get("run_id"),
+            )
+
+            test_run.delete()
+
+            messages.success(
+                request,
+                "Test run deleted successfully."
+            )
+
+            return redirect("accuracy_dashboard")
 
         # Save a developer's manual review
         elif action == "review":
