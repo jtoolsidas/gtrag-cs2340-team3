@@ -1,11 +1,9 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from datasets.services.webpage_processor import extract_webpage_text
+from django.core.files.storage import default_storage
 from .models import Dataset, Document
 from .forms import DatasetForm, DocumentForm
-from datasets.services.vector_store import index_chunks
-from datasets.services.chunk_service import save_document_chunks
-from datasets.services.document_processor import extract_text
-from datasets.services.text_cleaner import clean_text
+from datasets.services.ingestion_service import ingest_document
+from datasets.services.vector_store import delete_dataset_vectors
 from django.contrib import messages
 
 
@@ -34,6 +32,53 @@ def create_dataset(request):
     )
 
 
+def delete_dataset(request, dataset_id):
+    dataset = get_object_or_404(Dataset, id=dataset_id)
+
+    if request.method == "POST":
+        uploaded_files = [
+            document.file.name
+            for document in dataset.documents.all()
+            if document.file
+        ]
+
+        try:
+            delete_dataset_vectors(dataset.id)
+        except Exception as error:
+            messages.error(
+                request,
+                f'Could not remove the indexed data for "{dataset.name}": {error}',
+            )
+            return redirect("dataset_dashboard")
+
+        dataset_name = dataset.name
+        dataset.delete()
+
+        failed_files = []
+        for file_name in uploaded_files:
+            try:
+                default_storage.delete(file_name)
+            except Exception:
+                failed_files.append(file_name)
+
+        if failed_files:
+            messages.warning(
+                request,
+                f'"{dataset_name}" was deleted, but '
+                f'{len(failed_files)} uploaded file(s) could not be removed '
+                "from storage.",
+            )
+        else:
+            messages.success(request, f'"{dataset_name}" was deleted.')
+        return redirect("dataset_dashboard")
+
+    return render(
+        request,
+        "datasets/confirm_delete_dataset.html",
+        {"dataset": dataset},
+    )
+
+
 
 
 def upload_document(request, dataset_id):
@@ -51,23 +96,7 @@ def upload_document(request, dataset_id):
                 document.status = "processing"
                 document.save(update_fields=["status"])
 
-                # Extract text based on the source type.
-                if document.source_type == "file":
-                    extracted_text = extract_text(document.file.path)
-                else:
-                    extracted_text = extract_webpage_text(
-                        document.source_url
-                    )
-
-                # Save cleaned extracted text.
-                document.extracted_text = clean_text(extracted_text)
-                document.save(update_fields=["extracted_text"])
-
-                # Split text into chunks.
-                chunk_count = save_document_chunks(document)
-
-                # Generate embeddings and store chunks in Chroma.
-                index_chunks(document)
+                chunk_count = ingest_document(document)
 
                 # Mark document as successfully indexed.
                 document.status = "indexed"
