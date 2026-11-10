@@ -25,6 +25,7 @@ def index_chunks(document):
     texts = [chunk.content for chunk in chunks]
     embeddings = generate_embeddings(texts)
 
+    collection.delete(where={"document_id": document.id})
     collection.upsert(
         ids=[f"document_{document.id}_chunk_{chunk.chunk_index}" for chunk in chunks],
         documents=texts,
@@ -35,12 +36,18 @@ def index_chunks(document):
                 "chunk_index": chunk.chunk_index,
                 "title": document.title,
                 "dataset_id": document.dataset_id,
+                "source_url": document.source_url,
             }
             for chunk in chunks
         ],
     )
 
     return len(chunks)
+
+
+def delete_dataset_vectors(dataset_id):
+    """Remove all Chroma entries belonging to a dataset."""
+    collection.delete(where={"dataset_id": dataset_id})
 
 
 def search_chunks(query, limit=3, dataset_id=None):
@@ -74,6 +81,7 @@ def search_chunks(query, limit=3, dataset_id=None):
             "title": metadata["title"],
             "document_id": metadata["document_id"],
             "chunk_index": metadata["chunk_index"],
+            "source_url": metadata.get("source_url", ""),
             "distance": distance,
         })
 

@@ -53,13 +53,13 @@
 </head>
 <body>
     <h1>RAG Chatbot</h1>
-    <p>Select a dataset and ask a question about its documents.</p>
+    <p>Ask about the knowledge base, or attach PDF/TXT files for this question only.</p>
 
-    <form method="post">
+    <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
 
         <label for="dataset_id">Dataset</label>
-        <select id="dataset_id" name="dataset_id" required>
+        <select id="dataset_id" name="dataset_id">
             <option value="">Select a dataset</option>
             {% for dataset in datasets %}
                 <option
@@ -72,6 +72,16 @@
                 </option>
             {% endfor %}
         </select>
+
+        <label for="documents">Temporary documents (PDF or TXT, up to 3 files)</label>
+        <input
+            id="documents"
+            name="documents"
+            type="file"
+            accept=".pdf,.txt,application/pdf,text/plain"
+            multiple
+        >
+        <small>Uploads are used for this question and are not saved to your knowledge base.</small>
 
         <label for="question">Your question</label>
         <textarea
@@ -97,7 +107,15 @@
                 <p class="metadata">
                     Chunk {{ result.chunk_index }} |
                     Distance: {{ result.distance|floatformat:4 }}
+                    {% if result.temporary_upload %}
+                        | Temporary upload; not saved
+                    {% endif %}
                 </p>
+                {% if result.source_url %}
+                    <p class="metadata">
+                        Source: <a href="{{ result.source_url }}">{{ result.source_url }}</a>
+                    </p>
+                {% endif %}
                 <p>{{ result.content }}</p>
             </section>
         {% endfor %}

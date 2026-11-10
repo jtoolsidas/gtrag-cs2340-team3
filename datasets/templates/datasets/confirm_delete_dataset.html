@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Dataset</title>
+</head>
+<body>
+    <h1>Delete {{ dataset.name }}?</h1>
+    <p>
+        This permanently deletes this dataset, its
+        {{ dataset.documents.count }} document(s), extracted text, chunks,
+        uploaded files, and indexed search data.
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Confirm Delete</button>
+    </form>
+    <p><a href="{% url 'dataset_dashboard' %}">Cancel</a></p>
+</body>
+</html>
