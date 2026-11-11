@@ -1,6 +1,9 @@
+import os
+from types import SimpleNamespace
+from unittest.mock import patch
+
 from django.test import TestCase
 from django.core.files.uploadedfile import SimpleUploadedFile
-from unittest.mock import patch
 
 # Create your tests here.
 
@@ -15,6 +18,29 @@ from .models import AccuracyTestCase, AccuracyTestRun
 
 
 User = get_user_model()
+
+
+class LLMServiceTests(TestCase):
+    @patch("chatbot.services.llm_service.completion")
+    def test_default_model_uses_current_gemini_model(self, completion_mock):
+        completion_mock.return_value = SimpleNamespace(
+            choices=[
+                SimpleNamespace(
+                    message=SimpleNamespace(content="Grounded answer")
+                )
+            ]
+        )
+
+        with patch.dict(os.environ, {}, clear=True):
+            from chatbot.services.llm_service import generate_text
+
+            answer = generate_text("System prompt", "User prompt")
+
+        self.assertEqual(answer, "Grounded answer")
+        self.assertEqual(
+            completion_mock.call_args.kwargs["model"],
+            "gemini/gemini-3.8-flash",
+        )
 
 
 class AccuracyDashboardTests(TestCase):
