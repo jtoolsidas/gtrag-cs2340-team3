@@ -9,13 +9,14 @@ from litellm.exceptions import ServiceUnavailableError
 def generate_text(system_prompt, user_prompt):
     model = os.getenv(
         "LLM_MODEL",
-        "gemini/gemini-3.5-flash-lite"
+        "gemini/gemini-3.8-flash"
     )
 
     messages = [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": user_prompt},
     ]
+    
 
     for attempt in range(2):
         try:
@@ -24,6 +25,7 @@ def generate_text(system_prompt, user_prompt):
                 messages=messages,
                 timeout=30,
             )
+
 
             answer = response.choices[0].message.content
 
