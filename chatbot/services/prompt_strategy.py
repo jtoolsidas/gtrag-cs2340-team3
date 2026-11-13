@@ -46,3 +46,13 @@ _INTENT_INSTRUCTIONS = {
         "Tech or the documents. Cite factual claims using the provided sources."
     ),
 }
+
+def classify_question_intent(question):
+    """Choose a response style from common question and request phrasing."""
+    if _CREATIVE_REQUEST.search(question) or _CREATIVE_IMAGINATION.search(question):
+        return CREATIVE
+
+    if _EXPLANATION_QUESTION.search(question):
+        return EXPLANATION
+
+    return FACTUAL

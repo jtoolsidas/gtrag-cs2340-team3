@@ -14,7 +14,6 @@ FALLBACK_ANSWER = (
 
 
 def generate_grounded_response(question, dataset_id):
-    intent = classify_question_intent(question)
 
     # Step 1: Find relevant document chunks
     chunks = search_chunks(
@@ -45,9 +44,6 @@ def generate_grounded_response(question, dataset_id):
             f"Content: {chunk['content']}\n\n"
         )
 
-    # Step 4: Select a response style while keeping answers grounded.
-    system_prompt = build_system_prompt(intent)
-
     user_prompt = f"""
 Question:
 {question}
@@ -64,5 +60,4 @@ Answer the question using only the passages above.
     return {
         "answer": answer or FALLBACK_ANSWER,
         "sources": chunks,
-        "intent": intent,
     }
