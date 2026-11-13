@@ -55,7 +55,7 @@ Answer the question using only the passages above.
 """
 
     # Step 5: Generate the answer using LiteLLM
-    answer = generate_text(system_prompt, user_prompt)
+    answer = generate_text(user_prompt)
 
     return {
         "answer": answer or FALLBACK_ANSWER,

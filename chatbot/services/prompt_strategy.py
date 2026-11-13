@@ -56,3 +56,13 @@ def classify_question_intent(question):
         return EXPLANATION
 
     return FACTUAL
+
+def build_system_prompt(intent):
+    """Build the system prompt with instructions for the provided intent."""
+    if intent not in _INTENT_INSTRUCTIONS:
+        raise ValueError(f"Unsupported question intent: {intent}")
+
+    return (
+        f"{_BASE_INSTRUCTIONS}\n"
+        f"Response style ({intent}): {_INTENT_INSTRUCTIONS[intent]}"
+    )
