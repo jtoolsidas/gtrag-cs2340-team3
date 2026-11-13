@@ -15,6 +15,9 @@ FALLBACK_ANSWER = (
 
 def generate_grounded_response(question, dataset_id):
 
+    # Step 0: get the intent of the question
+    intent = classify_question_intent(question)
+
     # Step 1: Find relevant document chunks
     chunks = search_chunks(
         question,
@@ -44,6 +47,9 @@ def generate_grounded_response(question, dataset_id):
             f"Content: {chunk['content']}\n\n"
         )
 
+    # build the system prompt using the intent
+    system_prompt = build_system_prompt(intent)
+
     user_prompt = f"""
 Question:
 {question}
@@ -55,9 +61,10 @@ Answer the question using only the passages above.
 """
 
     # Step 5: Generate the answer using LiteLLM
-    answer = generate_text(user_prompt)
+    answer = generate_text(user_prompt, system_prompt)
 
     return {
         "answer": answer or FALLBACK_ANSWER,
         "sources": chunks,
+        "intent": intent
     }
