@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -108,6 +107,17 @@
 
     {% if error_message %}
         <p class="error">{{ error_message }}</p>
+    {% endif %}
+
+    <!-- Previous messages (for follow-up questions) -->
+    {% if history %}
+        <section class="answer-section">
+            <h2>Previous Messages</h2>
+            {% for m in history %}
+                <p><strong>{% if m.role == "user" %}You{% else %}Chatbot{% endif %}:</strong>
+                {{ m.content|linebreaksbr }}</p>
+            {% endfor %}
+        </section>
     {% endif %}
 
     <!-- AI-generated answer -->
