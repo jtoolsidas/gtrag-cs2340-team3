@@ -44,27 +44,65 @@
             margin: 16px 0;
         }
 
-        .answer-section {
-            background-color: #f5f8ff;
-            border: 1px solid #c9d7f5;
-            border-radius: 8px;
-            padding: 20px;
-            margin: 24px 0;
-        }
-
-        .answer-section h2 {
-            margin-top: 0;
-        }
-
         .metadata {
             color: #555;
             font-size: 0.9rem;
+        }
+
+        .chat-thread {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 24px 0;
+        }
+
+        .chat-bubble {
+            max-width: 75%;
+            padding: 10px 14px;
+            border-radius: 12px;
+        }
+
+        .chat-bubble.user {
+            align-self: flex-end;
+            background: #2457c5;
+            color: white;
+        }
+
+        .chat-bubble.assistant {
+            align-self: flex-start;
+            background: #edf2f7;
+        }
+
+        .new-chat-form {
+            margin: 0 0 24px;
+            align-items: flex-start;
         }
     </style>
 </head>
 <body>
     <h1>RAG Chatbot</h1>
     <p>Ask about the knowledge base, or attach PDF/TXT files for this question only.</p>
+
+    <!-- Conversation: questions on the right, answers on the left -->
+    {% if history %}
+        <div class="chat-thread">
+            {% for m in history %}
+                <div class="chat-bubble {{ m.role }}">
+                    {{ m.content|linebreaksbr }}
+                </div>
+            {% endfor %}
+        </div>
+
+        <form method="post" class="new-chat-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="new_chat">
+            <button type="submit">New Chat</button>
+        </form>
+    {% endif %}
+
+    {% if error_message %}
+        <p class="error">{{ error_message }}</p>
+    {% endif %}
 
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
@@ -104,29 +142,6 @@
 
         <button type="submit">Ask Chatbot</button>
     </form>
-
-    {% if error_message %}
-        <p class="error">{{ error_message }}</p>
-    {% endif %}
-
-    <!-- Previous messages (for follow-up questions) -->
-    {% if history %}
-        <section class="answer-section">
-            <h2>Previous Messages</h2>
-            {% for m in history %}
-                <p><strong>{% if m.role == "user" %}You{% else %}Chatbot{% endif %}:</strong>
-                {{ m.content|linebreaksbr }}</p>
-            {% endfor %}
-        </section>
-    {% endif %}
-
-    <!-- AI-generated answer -->
-    {% if answer %}
-        <section class="answer-section">
-            <h2>AI-Generated Answer</h2>
-            <p>{{ answer|linebreaksbr }}</p>
-        </section>
-    {% endif %}
 
     <!-- Retrieved source passages -->
     {% if results %}

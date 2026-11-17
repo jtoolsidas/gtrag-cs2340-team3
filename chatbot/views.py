@@ -1,36 +1,41 @@
-
 import logging
 
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from datasets.models import Dataset
 from chatbot.services.grounded_response import generate_grounded_response
-from datasets.services.upload_search import search_with_uploaded_documents
+
 
 logger = logging.getLogger(__name__)
+from datasets.services.upload_search import search_with_uploaded_documents
+
+# Max stored messages per conversation (user + assistant)
+HISTORY_LIMIT = 10
 
 
 def chat_view(request):
     datasets = Dataset.objects.all().order_by("name")
     results = []
     question = ""
-    selected_dataset_id = ""
     error_message = ""
     answer = ""
     uploaded_files = []
 
+    # Conversation so far, kept in the Django session
     history = request.session.get("chat_history", [])
-    previous_dataset_id = request.session.get("chat_dataset_id")
+
+    # Keep the dataset selected between messages
+    selected_dataset_id = request.session.get("chat_dataset_id", "")
 
     if request.method == "POST":
+
+        # "New chat" button: clear the conversation (dataset stays selected)
+        if request.POST.get("action") == "new_chat":
+            request.session.pop("chat_history", None)
+            return redirect("chat")
+
         question = request.POST.get("question", "").strip()
         selected_dataset_id = request.POST.get("dataset_id", "").strip()
         uploaded_files = request.FILES.getlist("documents")
-
-        # Start a fresh conversation when the selected dataset changes
-        if selected_dataset_id != previous_dataset_id:
-            history = []
-            request.session["chat_history"] = []
-            request.session["chat_dataset_id"] = selected_dataset_id
 
         if not question:
             error_message = "Please enter a question."
@@ -42,6 +47,11 @@ def chat_view(request):
             try:
                 dataset = Dataset.objects.get(id=selected_dataset_id)
 
+                # A different dataset means a new conversation
+                if request.session.get("chat_dataset_id") != selected_dataset_id:
+                    history = []
+
+                # Retrieve documents and generate an AI answer
                 response = generate_grounded_response(
                     question=question,
                     dataset_id=dataset.id,
@@ -51,13 +61,16 @@ def chat_view(request):
                 answer = response["answer"]
                 results = response["sources"]
 
-                # Save this exchange for future follow-up questions
+                # Save this exchange so the next question can build on it
                 history = (history + [
                     {"role": "user", "content": question},
                     {"role": "assistant", "content": answer},
-                ])[-10:]
-
+                ])[-HISTORY_LIMIT:]
                 request.session["chat_history"] = history
+                request.session["chat_dataset_id"] = selected_dataset_id
+
+                # Clear the input box for the next question
+                question = ""
 
                 if not results:
                     error_message = (
@@ -70,7 +83,6 @@ def chat_view(request):
 
             except ValueError as error:
                 error_message = str(error)
-
             except Exception:
                 logger.exception("Failed to generate chatbot response")
                 error_message = (
