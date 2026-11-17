@@ -11,6 +11,49 @@ FALLBACK_ANSWER = (
     "dataset to answer this question."
 )
 
+# How many past messages (user + assistant) the model sees
+MAX_HISTORY_MESSAGES = 6
+
+REWRITE_SYSTEM_PROMPT = (
+    "Rewrite the user's latest question as one standalone question, "
+    "using the conversation to resolve references like 'it', 'that', or "
+    "'what about juniors'. Return only the rewritten question. "
+    "If it is already standalone, return it unchanged. Do not answer it."
+)
+
+
+def format_history(history, max_messages=MAX_HISTORY_MESSAGES):
+    """Turn stored chat messages into plain text for the prompt."""
+    lines = []
+
+    for turn in history[-max_messages:]:
+        speaker = "User" if turn["role"] == "user" else "Assistant"
+        lines.append(f"{speaker}: {turn['content']}")
+
+    return "\n".join(lines)
+
+
+def rewrite_followup(question, history):
+    """
+    Turn a follow-up question into a standalone question so that
+    document retrieval works (e.g. "what about juniors?" on its own
+    would not match anything useful).
+    """
+    if not history:
+        return question
+
+    try:
+        rewritten = generate_text(
+            REWRITE_SYSTEM_PROMPT,
+            f"Conversation:\n{format_history(history)}\n\n"
+            f"Latest question: {question}",
+        )
+    except Exception:
+        # If the rewrite fails, search with the question as typed
+        return question
+
+    return rewritten.strip() or question
+
 
 def generate_grounded_response(question, dataset_id, history=None):
     history = history or []
@@ -71,6 +114,7 @@ Answer the question using only the passages above.
         )
 
     # Step 5: Generate the answer using LiteLLM
+    # generate_text expects (system_prompt, user_prompt)
     answer = generate_text(system_prompt, user_prompt)
 
     return {
@@ -78,30 +122,3 @@ Answer the question using only the passages above.
         "sources": chunks,
         "intent": intent
     }
-
-
-def format_history(history, max_messages=6):
-    lines = []
-    for turn in history[-max_messages:]:
-        speaker = "User" if turn["role"] == "user" else "Assistant"
-        lines.append(f"{speaker}: {turn['content']}")
-    return "\n".join(lines)
-
-def rewrite_followup(question, history):
-    """Turn a follow-up into a standalone question so retrieval works."""
-    if not history:
-        return question
-
-    try:
-        rewritten = generate_text(
-            "Rewrite the user's latest question as one standalone question, "
-            "using the conversation to resolve references like 'it' or "
-            "'what about juniors'. Return only the rewritten question. "
-            "If it is already standalone, return it unchanged. Do not answer it.",
-            f"Conversation:\n{format_history(history)}\n\n"
-            f"Latest question: {question}",
-        )
-    except Exception:
-        return question
-
-    return rewritten.strip() or question
