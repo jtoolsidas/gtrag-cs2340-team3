@@ -30,7 +30,8 @@ def validate_url(url):
             raise ValueError("Private or local website addresses are not allowed.")
 
 
-def extract_webpage_text(url):
+def extract_webpage_data(url):
+    """Extract both the webpage title and readable body text."""
     validate_url(url)
 
     headers = {
@@ -47,7 +48,9 @@ def extract_webpage_text(url):
         )
 
         if response.status_code in (301, 302, 303, 307, 308):
-            raise ValueError("Redirects are not supported. Please enter the final URL.")
+            raise ValueError(
+                "Redirects are not supported. Please enter the final URL."
+            )
 
         response.raise_for_status()
 
@@ -61,10 +64,31 @@ def extract_webpage_text(url):
         if len(content) > 2 * 1024 * 1024:
             raise ValueError("The webpage is larger than the 2 MB limit.")
 
-        response.encoding = response.apparent_encoding or "utf-8"
-
         soup = BeautifulSoup(content, "html.parser")
 
+        # Extract the page title BEFORE removing HTML elements.
+        title = ""
+
+        if soup.title:
+            title = soup.title.get_text(" ", strip=True)
+
+        # Fall back to Open Graph title if the HTML title is missing.
+        if not title:
+            og_title = soup.find("meta", property="og:title")
+            if og_title:
+                title = og_title.get("content", "").strip()
+
+        # Fall back to the first heading if necessary.
+        if not title:
+            heading = soup.find("h1")
+            if heading:
+                title = heading.get_text(" ", strip=True)
+
+        # Final fallback.
+        if not title:
+            title = urlparse(url).hostname or "Untitled Source"
+
+        # Remove elements that don't contain useful document content.
         for element in soup([
             "script", "style", "nav", "footer",
             "header", "noscript", "svg"
@@ -76,7 +100,17 @@ def extract_webpage_text(url):
         if not text:
             raise ValueError("No readable text was found on this webpage.")
 
-        return text
+        return {
+            "title": title,
+            "text": text,
+        }
 
     except requests.RequestException:
-        raise ValueError("Could not retrieve the webpage. Please check the URL.")
+        raise ValueError(
+            "Could not retrieve the webpage. Please check the URL."
+        )
+
+
+def extract_webpage_text(url):
+    """Preserve compatibility with code that only needs webpage text."""
+    return extract_webpage_data(url)["text"]

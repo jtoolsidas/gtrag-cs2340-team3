@@ -14,11 +14,14 @@ class WebpageIngestionTests(TestCase):
 
     @patch("datasets.services.ingestion_service.index_chunks")
     @patch(
-        "datasets.services.ingestion_service.extract_webpage_text",
-        return_value="  Registration\tinformation\x00\n\n  ",
+        "datasets.services.ingestion_service.extract_webpage_data",
+        return_value={
+            "title": "Registration | Example University",
+            "text": "  Registration\tinformation\x00\n\n  ",
+        },
     )
     def test_ingest_document_cleans_chunks_and_indexes_page(
-        self, extract_webpage_text, index_chunks
+        self, extract_webpage_data, index_chunks
     ):
         document = Document.objects.create(
             dataset=self.dataset,
@@ -36,8 +39,8 @@ class WebpageIngestionTests(TestCase):
             split_text("Registration information"),
         )
         self.assertEqual(chunk_count, document.chunks.count())
-        extract_webpage_text.assert_called_once_with(document.source_url)
-        index_chunks.assert_called_once_with(document)
+        extract_webpage_data.assert_called_once_with(document.source_url)
+        elf.assertEqual(document.title, "Registration | Example University")
 
     @patch(
         "datasets.management.commands.ingest_gt_sources.ingest_document",

@@ -206,30 +206,37 @@
         </div>
     </form>
 
-    <!-- Retrieved source passages -->
+        
+    <!-- Retrieved sources -->
     {% if results %}
-        <h2>Supporting Document Passages</h2>
+    <h2>Sources</h2>
 
-        {% for result in results %}
-            <section class="result">
-                <h3>[{{ forloop.counter }}] {{ result.title }}</h3>
+    {% for result in results %}
+        <section class="result">
+            {% if result.source_url %}
+                <h3>
+                    <a href="{{ result.source_url }}"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                        {{ result.title|default:"Untitled Source" }}
+                    </a>
+                </h3>
+            {% else %}
+                <h3>{{ result.title|default:"Untitled Source" }}</h3>
+            {% endif %}
 
-                <p class="metadata">
-                    Chunk {{ result.chunk_index }} |
-                    Distance: {{ result.distance|floatformat:4 }}
-                    {% if result.temporary_upload %}
-                        | Temporary upload; not saved
-                    {% endif %}
-                </p>
-                {% if result.source_url %}
-                    <p class="metadata">
-                        Source: <a href="{{ result.source_url }}">{{ result.source_url }}</a>
-                    </p>
-                {% endif %}
+            {% if result.temporary_upload %}
+                <p class="metadata">Temporary upload; not saved</p>
+            {% endif %}
+
+            <details>
+                <summary>View supporting passage</summary>
                 <p>{{ result.content }}</p>
-            </section>
-        {% endfor %}
+            </details>
+        </section>
+    {% endfor %}
     {% endif %}
+
 
     <script>
         // Keep the newest message visible inside the chat window
