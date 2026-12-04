@@ -1,12 +1,57 @@
+{% extends "chatbot/base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Create Dataset</title>
-</head>
-<body>
-    <h1>Create a Dataset</h1>
+{% block title %}Create Dataset | College of Computing{% endblock %}
+
+{% block extra_head %}
+<style>
+    .form-page {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 26px;
+        border-top: 4px solid var(--gt-gold);
+        background: #fff;
+    }
+
+    .form-page h2 {
+        margin-top: 0;
+        color: var(--gt-navy);
+    }
+
+    .form-page form p {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .form-page input,
+    .form-page textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #aaa;
+        font: inherit;
+    }
+
+    .form-page button {
+        padding: 10px 16px;
+        border: 1px solid var(--gt-navy);
+        color: #fff;
+        background: var(--gt-navy);
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .form-page button:hover {
+        color: var(--gt-navy);
+        border-color: var(--gt-gold);
+        background: var(--gt-gold);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="form-page">
+    <h2>Create a Dataset</h2>
 
     <form method="post">
         {% csrf_token %}
@@ -14,6 +59,6 @@
         <button type="submit">Create Dataset</button>
     </form>
 
-    <p><a href="{% url 'dataset_dashboard' %}">Back to datasets</a></p>
-</body>
-</html>
+    <p><a href="{% url 'dataset_dashboard' %}">Back to Knowledge Base</a></p>
+</main>
+{% endblock %}
