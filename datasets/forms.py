@@ -10,6 +10,14 @@ class DatasetForm(forms.ModelForm):
 
 
 class DocumentForm(forms.ModelForm):
+    source_type = forms.ChoiceField(
+        choices=[
+            choice
+            for choice in Document.SOURCE_CHOICES
+            if choice[0] in ("file", "url")
+        ]
+    )
+
     class Meta:
         model = Document
         fields = ["title", "source_type", "file", "source_url"]
