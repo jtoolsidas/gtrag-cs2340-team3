@@ -1,12 +1,41 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Delete Dataset</title>
-</head>
-<body>
-    <h1>Delete {{ dataset.name }}?</h1>
+{% extends "chatbot/base.html" %}
+
+{% block title %}Delete Dataset | College of Computing{% endblock %}
+
+{% block extra_head %}
+<style>
+    .confirm-page {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 26px;
+        border-top: 4px solid #a12622;
+        background: #fff;
+    }
+
+    .confirm-page h2 {
+        margin-top: 0;
+        color: var(--gt-navy);
+    }
+
+    .confirm-page button {
+        padding: 10px 16px;
+        border: 1px solid #8e201d;
+        color: #fff;
+        background: #8e201d;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .confirm-page button:hover {
+        background: #681714;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="confirm-page">
+    <h2>Delete {{ dataset.name }}?</h2>
     <p>
         This permanently deletes this dataset, its
         {{ dataset.documents.count }} document(s), extracted text, chunks,
@@ -17,5 +46,5 @@
         <button type="submit">Confirm Delete</button>
     </form>
     <p><a href="{% url 'dataset_dashboard' %}">Cancel</a></p>
-</body>
-</html>
+</main>
+{% endblock %}

@@ -1,40 +1,73 @@
+{% extends "chatbot/base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Document</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 700px;
-            margin: 40px auto;
-            padding: 20px;
-        }
+{% block title %}Add Source | College of Computing{% endblock %}
 
-        form {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
+{% block extra_head %}
+<style>
+    .upload-page {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 26px;
+        border-top: 4px solid var(--gt-gold);
+        background: #fff;
+    }
 
-        input, select, textarea, button {
-            padding: 10px;
-            font: inherit;
-        }
+    .upload-page h2 {
+        margin-top: 0;
+        color: var(--gt-navy);
+    }
 
-        button {
-            cursor: pointer;
-        }
+    .upload-page form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
 
-        .source-field {
-            display: none;
-        }
-    </style>
-</head>
-<body>
-    <h1>Add to {{ dataset.name }}</h1>
+    .upload-page label {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--gt-navy);
+        font-weight: 700;
+    }
+
+    .upload-page input,
+    .upload-page select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #aaa;
+        font: inherit;
+    }
+
+    .upload-page button {
+        align-self: flex-start;
+        padding: 10px 16px;
+        border: 1px solid var(--gt-navy);
+        color: #fff;
+        background: var(--gt-navy);
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .upload-page button:hover {
+        color: var(--gt-navy);
+        border-color: var(--gt-gold);
+        background: var(--gt-gold);
+    }
+
+    .source-field {
+        display: none;
+    }
+
+    .field-errors {
+        color: #a12622;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="upload-page">
+    <h2>Add a source to {{ dataset.name }}</h2>
 
     <form method="POST" enctype="multipart/form-data">
         {% csrf_token %}
@@ -42,45 +75,48 @@
         <div>
             <label for="id_title">Document title</label>
             {{ form.title }}
-            {{ form.title.errors }}
+            <div class="field-errors">{{ form.title.errors }}</div>
         </div>
 
         <div>
             <label for="id_source_type">Source type</label>
             {{ form.source_type }}
-            {{ form.source_type.errors }}
+            <div class="field-errors">{{ form.source_type.errors }}</div>
         </div>
 
         <div id="file-field" class="source-field">
             <label for="id_file">Upload PDF or TXT</label>
             {{ form.file }}
-            {{ form.file.errors }}
+            <div class="field-errors">{{ form.file.errors }}</div>
         </div>
 
         <div id="url-field" class="source-field">
             <label for="id_source_url">Website URL</label>
             {{ form.source_url }}
-            {{ form.source_url.errors }}
+            <div class="field-errors">{{ form.source_url.errors }}</div>
         </div>
 
-        <button type="submit">Add to dataset</button>
+        <button type="submit">Add to Knowledge Base</button>
     </form>
 
-    <script>
-        const sourceType = document.getElementById("id_source_type");
-        const fileField = document.getElementById("file-field");
-        const urlField = document.getElementById("url-field");
+    <p><a href="{% url 'dataset_dashboard' %}">Back to Knowledge Base</a></p>
+</main>
+{% endblock %}
 
-        function updateSourceFields() {
-            const isFile = sourceType.value === "file";
+{% block extra_scripts %}
+<script>
+    const sourceType = document.getElementById("id_source_type");
+    const fileField = document.getElementById("file-field");
+    const urlField = document.getElementById("url-field");
 
-            fileField.style.display = isFile ? "block" : "none";
-            urlField.style.display = isFile ? "none" : "block";
-        }
+    function updateSourceFields() {
+        const isFile = sourceType.value === "file";
 
-        sourceType.addEventListener("change", updateSourceFields);
+        fileField.style.display = isFile ? "block" : "none";
+        urlField.style.display = isFile ? "none" : "block";
+    }
 
-        updateSourceFields();
-    </script>
-</body>
-</html>
+    sourceType.addEventListener("change", updateSourceFields);
+    updateSourceFields();
+</script>
+{% endblock %}

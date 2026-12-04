@@ -1,29 +1,141 @@
+{% extends "chatbot/base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Dataset Management</title>
-</head>
-<body>
-    <h1>Dataset Management</h1>
+{% block title %}Knowledge Base | College of Computing{% endblock %}
 
-    <p><a href="{% url 'create_dataset' %}">+ Create Dataset</a></p>
-    <p><a href="/">Go to Chatbot</a></p>
+{% block extra_head %}
+<style>
+    .dataset-dashboard h2,
+    .dataset-dashboard h3 {
+        color: var(--gt-navy);
+    }
 
-    {% for dataset in datasets %}
-        <hr>
-        <h2>{{ dataset.name }}</h2>
-        <p>{{ dataset.description|default:"No description" }}</p>
-        <p>Documents: {{ dataset.documents.count }}</p>
-        <a href="{% url 'upload_document' dataset.id %}">
-            Upload Document
-        </a>
-        <form method="get" action="{% url 'delete_dataset' dataset.id %}">
-            <button type="submit">Delete Dataset</button>
-        </form>
-    {% empty %}
-        <p>No datasets yet. Create your first dataset!</p>
+    .dashboard-heading {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .dashboard-heading h2 {
+        margin: 0;
+        font-size: 1.8rem;
+    }
+
+    .dataset-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: 18px;
+    }
+
+    .dataset-card {
+        padding: 22px;
+        border: 1px solid var(--gt-border);
+        border-top: 4px solid var(--gt-gold);
+        background: #fff;
+    }
+
+    .dataset-card h3 {
+        margin: 0 0 8px;
+    }
+
+    .dataset-card p {
+        color: var(--gt-muted);
+    }
+
+    .dataset-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-top: 18px;
+    }
+
+    .dataset-actions form {
+        margin: 0;
+    }
+
+    .gt-button,
+    .gt-button-secondary,
+    .dataset-actions button {
+        display: inline-block;
+        padding: 9px 14px;
+        border: 1px solid var(--gt-navy);
+        border-radius: 2px;
+        color: #fff;
+        background: var(--gt-navy);
+        font: inherit;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .gt-button:hover,
+    .dataset-actions button:hover {
+        color: var(--gt-navy);
+        background: var(--gt-gold);
+        border-color: var(--gt-gold);
+        text-decoration: none;
+    }
+
+    .gt-button-secondary {
+        color: var(--gt-navy);
+        background: #fff;
+    }
+
+    .gt-button-secondary:hover {
+        color: var(--gt-navy);
+        background: #f3f0e5;
+        text-decoration: none;
+    }
+
+    .dataset-empty {
+        padding: 22px;
+        border-left: 4px solid var(--gt-gold);
+        background: #fff;
+    }
+
+    .dataset-message {
+        padding: 12px 16px;
+        border-left: 4px solid var(--gt-gold);
+        background: #fff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="dataset-dashboard">
+    <div class="dashboard-heading">
+        <h2>Knowledge Base</h2>
+        <a class="gt-button" href="{% url 'create_dataset' %}">Create Dataset</a>
+    </div>
+
+    <p>Manage the source collections used by the College of Computing assistant.</p>
+    <p><a href="{% url 'chat' %}">Go to Chat Assistant</a></p>
+
+    {% for message in messages %}
+        <p class="dataset-message">{{ message }}</p>
     {% endfor %}
-</body>
-</html>
+
+    <div class="dataset-list">
+        {% for dataset in datasets %}
+            <article class="dataset-card">
+                <h3>{{ dataset.name }}</h3>
+                <p>{{ dataset.description|default:"No description" }}</p>
+                <p><strong>Documents:</strong> {{ dataset.documents.count }}</p>
+                <div class="dataset-actions">
+                    <a class="gt-button-secondary" href="{% url 'upload_document' dataset.id %}">
+                        Add a source
+                    </a>
+                    <form method="get" action="{% url 'delete_dataset' dataset.id %}">
+                        <button type="submit">Delete Dataset</button>
+                    </form>
+                </div>
+            </article>
+        {% empty %}
+            <p class="dataset-empty">No datasets yet. Create your first dataset to get started.</p>
+        {% endfor %}
+    </div>
+</main>
+{% endblock %}
