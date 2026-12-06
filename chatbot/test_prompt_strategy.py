@@ -88,3 +88,18 @@ class GroundedResponseIntentTests(SimpleTestCase):
         self.assertEqual(response["answer"], FALLBACK_ANSWER)
         self.assertEqual(response["sources"], [])
         generate_text.assert_not_called()
+
+    @patch("chatbot.services.grounded_response.generate_text", return_value="INSUFFICIENT_EVIDENCE")
+    @patch("chatbot.services.grounded_response.search_chunks")
+    def test_populated_dataset_can_lack_evidence(self, search_chunks, generate_text):
+        search_chunks.return_value = [
+            {"title": "Registration", "content": "Registration opens Monday."}
+        ]
+        question = "How do I apply to the Barcelona study abroad program?"
+
+        response = generate_grounded_response(question, dataset_id=7)
+
+        search_chunks.assert_called_once_with(question, limit=3, dataset_id=7)
+        self.assertIn("INSUFFICIENT_EVIDENCE", generate_text.call_args.args[0])
+        self.assertEqual(response["answer"], FALLBACK_ANSWER)
+        self.assertEqual(response["sources"], [])

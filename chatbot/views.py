@@ -1,15 +1,40 @@
 import logging
+from time import perf_counter
 
+from django.db import DatabaseError
 from django.shortcuts import redirect, render
-from datasets.models import Dataset
+
+from chatbot.models import ChatResponseMetric
 from chatbot.services.grounded_response import generate_grounded_response
+from datasets.models import Dataset
 
 
 logger = logging.getLogger(__name__)
-from datasets.services.upload_search import search_with_uploaded_documents
 
 # Max stored messages per conversation (user + assistant)
 HISTORY_LIMIT = 10
+
+
+def generate_monitored_response(question, dataset_id, history):
+    started = perf_counter()
+    outcome = ChatResponseMetric.Outcome.FAILED
+    try:
+        response = generate_grounded_response(
+            question=question, dataset_id=dataset_id, history=history
+        )
+        if response["sources"]:
+            outcome = ChatResponseMetric.Outcome.ANSWERED
+        else:
+            outcome = ChatResponseMetric.Outcome.NO_SOURCES
+        return response
+    finally:
+        try:
+            ChatResponseMetric.objects.create(
+                latency_ms=round((perf_counter() - started) * 1000),
+                outcome=outcome,
+            )
+        except DatabaseError:
+            logger.exception("Failed to record chatbot performance metric")
 
 
 def chat_view(request):
@@ -52,7 +77,7 @@ def chat_view(request):
                     history = []
 
                 # Retrieve documents and generate an AI answer
-                response = generate_grounded_response(
+                response = generate_monitored_response(
                     question=question,
                     dataset_id=dataset.id,
                     history=history,
