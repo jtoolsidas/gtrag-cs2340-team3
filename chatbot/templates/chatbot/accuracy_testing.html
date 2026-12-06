@@ -365,15 +365,10 @@
                     value="{{ selected_run.id }}"
                 >
 
-                <label for="actual_answer">
-                    Actual Chatbot Answer
-                </label>
-
-                <textarea
-                    id="actual_answer"
-                    name="actual_answer"
-                    rows="5"
-                >{{ selected_run.actual_answer }}</textarea>
+                {% if not selected_run.actual_answer %}
+                    <label for="actual_answer">Actual Chatbot Answer</label>
+                    <textarea id="actual_answer" name="actual_answer" rows="5"></textarea>
+                {% endif %}
 
                 <label for="status">
                     Review Status

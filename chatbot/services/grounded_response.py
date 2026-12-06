@@ -1,6 +1,7 @@
 from datasets.services.vector_store import search_chunks
 from chatbot.services.llm_service import generate_text
 from chatbot.services.prompt_strategy import (
+    INSUFFICIENT_EVIDENCE,
     build_system_prompt,
     classify_question_intent,
 )
@@ -116,9 +117,12 @@ Answer the question using only the passages above.
     # Step 5: Generate the answer using LiteLLM
     # generate_text expects (system_prompt, user_prompt)
     answer = generate_text(system_prompt, user_prompt)
+    if not answer or answer.strip() == INSUFFICIENT_EVIDENCE:
+        answer = FALLBACK_ANSWER
+        chunks = []
 
     return {
-        "answer": answer or FALLBACK_ANSWER,
+        "answer": answer,
         "sources": chunks,
         "intent": intent
     }
