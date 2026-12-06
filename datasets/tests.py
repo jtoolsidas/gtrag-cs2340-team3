@@ -65,7 +65,7 @@ class WebpageIngestionTests(TestCase):
         )
         self.assertEqual(chunk_count, document.chunks.count())
         extract_webpage_data.assert_called_once_with(document.source_url)
-        elf.assertEqual(document.title, "Registration | Example University")
+        self.assertEqual(document.title, "Registration | Example University")
 
     @patch(
         "datasets.management.commands.ingest_gt_sources.ingest_document",
