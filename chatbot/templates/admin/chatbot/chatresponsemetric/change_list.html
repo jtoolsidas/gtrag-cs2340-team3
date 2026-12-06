@@ -1,0 +1,19 @@
+{% extends "admin/change_list.html" %}
+
+{% block result_list %}
+  {% if performance.attempts %}
+    <dl>
+      <dt>Response attempts</dt>
+      <dd>{{ performance.attempts }}</dd>
+      <dt>Failures</dt>
+      <dd>{{ performance.failures }} ({{ performance.failure_rate|floatformat:1 }}%)</dd>
+      <dt>Average response generation time</dt>
+      <dd>{{ performance.average_ms|floatformat:1 }} ms</dd>
+      <dt>Longest response generation time</dt>
+      <dd>{{ performance.maximum_ms }} ms</dd>
+    </dl>
+  {% else %}
+    <p>No response attempts match the current filters.</p>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}
