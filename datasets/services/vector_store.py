@@ -50,6 +50,13 @@ def delete_dataset_vectors(dataset_id):
     collection.delete(where={"dataset_id": dataset_id})
 
 
+def clear_vector_store():
+    """Remove all indexed chunks without deleting the source documents."""
+    ids = collection.get(include=[])["ids"]
+    if ids:
+        collection.delete(ids=ids)
+
+
 def search_chunks(query, limit=3, dataset_id=None):
     """
     Find the most semantically relevant chunks for a question.
