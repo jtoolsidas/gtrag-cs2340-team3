@@ -171,7 +171,7 @@ class UploadedDocumentSearchTests(TestCase):
         self.assertEqual(Document.objects.count(), 0)
 
     @patch(
-        "chatbot.views.search_with_uploaded_documents",
+        "chatbot.services.grounded_response.search_with_uploaded_documents",
         return_value=[
             {
                 "title": "course-info.txt",
@@ -183,8 +183,21 @@ class UploadedDocumentSearchTests(TestCase):
             }
         ],
     )
+    @patch(
+        "chatbot.services.grounded_response.classify_question_intent",
+        return_value="factual",
+    )
+    @patch(
+        "chatbot.services.grounded_response.is_out_of_scope",
+        return_value=False,
+    )
+    @patch(
+        "chatbot.services.grounded_response.generate_text",
+        return_value="You can register through the student portal.",
+    )
     def test_chat_accepts_upload_without_a_saved_dataset(
-        self, search_with_uploads
+        self, generate_text, is_out_of_scope, classify_intent,
+        search_with_uploads
     ):
         uploaded_file = SimpleUploadedFile(
             "course-info.txt",
@@ -204,5 +217,13 @@ class UploadedDocumentSearchTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Course registration information")
         search_with_uploads.assert_called_once()
+        self.assertEqual(
+            search_with_uploads.call_args.args[0],
+            "How do I register?",
+        )
+        self.assertEqual(
+            search_with_uploads.call_args.args[1][0].name,
+            uploaded_file.name,
+        )
         self.assertIsNone(search_with_uploads.call_args.kwargs["dataset_id"])
         self.assertEqual(Document.objects.count(), 0)

@@ -1,4 +1,5 @@
 from datasets.services.vector_store import search_chunks
+from datasets.services.upload_search import search_with_uploaded_documents
 from chatbot.services.llm_service import generate_text
 from chatbot.services.prompt_strategy import (
     INSUFFICIENT_EVIDENCE,
@@ -100,7 +101,9 @@ def is_out_of_scope(question):
     return (verdict or "").strip().strip(".`\"' ").upper() == "OUT_OF_SCOPE"
 
 
-def generate_grounded_response(question, dataset_id, history=None):
+def generate_grounded_response(
+    question, dataset_id, history=None, uploaded_files=None
+):
     history = history or []
 
     # Step 0: get the intent of the question
@@ -119,11 +122,19 @@ def generate_grounded_response(question, dataset_id, history=None):
         }
 
     # Step 3: Find relevant document chunks
-    chunks = search_chunks(
-        search_query,
-        limit=3,
-        dataset_id=dataset_id
-    )
+    if uploaded_files:
+        chunks = search_with_uploaded_documents(
+            search_query,
+            uploaded_files,
+            limit=3,
+            dataset_id=dataset_id,
+        )
+    else:
+        chunks = search_chunks(
+            search_query,
+            limit=3,
+            dataset_id=dataset_id,
+        )
 
     chunks = [
         chunk for chunk in chunks

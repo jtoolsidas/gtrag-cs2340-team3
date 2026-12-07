@@ -15,12 +15,17 @@ logger = logging.getLogger(__name__)
 HISTORY_LIMIT = 10
 
 
-def generate_monitored_response(question, dataset_id, history):
+def generate_monitored_response(
+    question, dataset_id, history, uploaded_files=None
+):
     started = perf_counter()
     outcome = ChatResponseMetric.Outcome.FAILED
     try:
         response = generate_grounded_response(
-            question=question, dataset_id=dataset_id, history=history
+            question=question,
+            dataset_id=dataset_id,
+            history=history,
+            uploaded_files=uploaded_files,
         )
         if response["sources"]:
             outcome = ChatResponseMetric.Outcome.ANSWERED
@@ -65,12 +70,16 @@ def chat_view(request):
         if not question:
             error_message = "Please enter a question."
 
-        elif not selected_dataset_id:
-            error_message = "Please select a dataset."
+        elif not selected_dataset_id and not uploaded_files:
+            error_message = "Please select a dataset or upload a PDF/TXT document."
 
         else:
             try:
-                dataset = Dataset.objects.get(id=selected_dataset_id)
+                dataset = (
+                    Dataset.objects.get(id=selected_dataset_id)
+                    if selected_dataset_id
+                    else None
+                )
 
                 # A different dataset means a new conversation
                 if request.session.get("chat_dataset_id") != selected_dataset_id:
@@ -79,8 +88,9 @@ def chat_view(request):
                 # Retrieve documents and generate an AI answer
                 response = generate_monitored_response(
                     question=question,
-                    dataset_id=dataset.id,
+                    dataset_id=dataset.id if dataset else None,
                     history=history,
+                    uploaded_files=uploaded_files,
                 )
 
                 answer = response["answer"]
