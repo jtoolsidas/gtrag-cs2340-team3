@@ -1,3 +1,11 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#003057">
+    <title>GT College of Computing Student Assistant</title>
+    <style>
 
 {% extends "chatbot/base.html" %}
 
@@ -6,15 +14,36 @@
 {% block extra_head %}
 <style>
         :root {
-            --gt-navy: #003057;
-            --gt-gold: #B3A369;
-            --gt-blue: #005EB8;
-            --gt-light-gray: #F5F5F5;
-            --gt-border: #D6D6D6;
-            --gt-text: #333333;
-            --gt-muted: #666666;
+            color-scheme: light;
+            --navy: #003057;
+            --ink: #18334a;
+            --muted: #506475;
+            --gold: #e0c582;
+            --paper: #f6f5f0;
+            --line: #dce3e7;
+            font: 16px/1.55 "Segoe UI", system-ui, sans-serif;
         }
 
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--paper); color: var(--ink); }
+        h1, h2, p { margin: 0; }
+        button, select, textarea { font: inherit; }
+        a { color: #105982; text-underline-offset: 3px; }
+        :focus-visible { outline: 3px solid #247da7; outline-offset: 4px; }
+
+        .layout {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: minmax(240px, 290px) minmax(0, 1fr);
+        }
+
+        .sidebar {
+            padding: 36px 24px;
+            color: white;
+            background: var(--navy);
+        }
+
+        .brand {
         .chat-page {
             font-family: "Roboto", Arial, sans-serif;
             max-width: 850px;
@@ -38,8 +67,75 @@
 
         .chat-page form {
             display: flex;
-            flex-direction: column;
+            align-items: center;
             gap: 12px;
+            padding-bottom: 26px;
+            margin-bottom: 28px;
+            border-bottom: 1px solid #496071;
+            font-weight: 650;
+        }
+
+        .brand-mark, .empty-mark {
+            display: grid;
+            place-items: center;
+            flex: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--gold);
+            color: var(--navy);
+            font: 700 1rem Georgia, serif;
+        }
+        .brand-school { display: block; color: #e4eaf0; font-size: .8125rem; font-weight: 400; }
+
+        .sidebar label { display: block; margin-bottom: 8px; font-weight: 650; }
+        .sidebar select {
+            width: 100%;
+            padding: 10px 12px;
+            color: white;
+            background: #203d52;
+            border: 1px solid #648091;
+            border-radius: 8px;
+        }
+
+        .sidebar :focus-visible { outline-color: var(--gold); }
+        .new-chat, .send {
+            padding: 10px 16px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 650;
+        }
+        .new-chat {
+            width: 100%;
+            margin-top: 20px;
+            border-color: #648091;
+            color: white;
+            background: transparent;
+        }
+        .new-chat:hover { background: #203d52; }
+
+        main { width: min(100%, 1100px); margin-inline: auto; padding: 42px clamp(20px, 5vw, 72px); }
+        .page-header { margin-bottom: 24px; }
+        .page-header h1 { font: 700 clamp(1.8rem, 4vw, 2.6rem)/1.15 Georgia, serif; }
+        .page-header p { margin-top: 8px; color: var(--muted); }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            align-items: start;
+            gap: 16px;
+        }
+
+        .conversation, .sources {
+            min-width: 0;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: 0 4px 14px #102b4108;
+        }
+
+        .chat-window {
             margin: 24px 0;
         }
 
@@ -184,22 +280,39 @@
         .chat-page .chat-window {
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            min-height: 160px;
-            max-height: 380px;
+            gap: 18px;
+            min-height: 300px;
+            max-height: 55vh;
             overflow-y: auto;
-            padding: 16px;
-            background: var(--gt-light-gray);
-            border: 1px solid var(--gt-border);
-            border-radius: 4px;
+            padding: clamp(16px, 3vw, 28px);
         }
 
+        .chat-empty {
+            display: grid;
+            justify-items: center;
+            gap: 10px;
+            max-width: 320px;
         .chat-page .chat-empty {
             margin: auto;
-            color: var(--gt-muted);
             text-align: center;
         }
+        .chat-empty h2 { font: 700 1.35rem Georgia, serif; }
+        .chat-empty p { color: var(--muted); font-size: .9375rem; }
 
+        .message { max-width: min(95%, 65ch); overflow-wrap: anywhere; }
+        .message.user { align-self: flex-end; }
+        .message-label { margin-bottom: 4px; color: var(--muted); font-size: .8125rem; font-weight: 650; }
+        .user .message-label { text-align: right; }
+        .message-body { padding: 11px 15px; border-radius: 12px; background: #edf2f5; }
+        .user .message-body { background: var(--navy); color: white; }
+
+        .composer { padding: 16px 20px; border-top: 1px solid var(--line); }
+        .composer label { display: block; margin-bottom: 6px; font-weight: 650; }
+        .composer textarea {
+            display: block;
+            width: 100%;
+            min-height: 76px;
+            padding: 10px 12px;
         .chat-page .chat-bubble {
             max-width: 75%;
             padding: 10px 14px;
@@ -233,7 +346,62 @@
             flex: 1;
             min-height: 60px;
             resize: vertical;
+            color: var(--ink);
+            border: 1px solid #a8b6bf;
+            border-radius: 8px;
         }
+        .composer-footer { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 10px; }
+        .send { background: var(--gold); color: var(--navy); }
+        .send:hover { background: #eed7a0; }
+        .send:disabled { opacity: .65; cursor: wait; }
+        .status { color: var(--muted); font-size: .875rem; }
+        .error { margin-bottom: 12px; color: #922637; font-size: .9rem; }
+
+        .sources { padding: 16px; }
+        .sources h2 { font: 700 1.2rem Georgia, serif; }
+        .sources ol { margin: 0; padding: 0; list-style: none; }
+        .sources li { padding: 12px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+        .sources li:last-child { padding-bottom: 0; border-bottom: 0; }
+        .source-title { display: block; font-size: .9rem; font-weight: 650; }
+        summary { cursor: pointer; color: #105982; margin-top: 5px; font-size: .85rem; }
+        details p { margin-top: 8px; color: var(--muted); font-size: .85rem; white-space: pre-wrap; }
+
+        @media (min-width: 1150px) {
+            .workspace.has-sources { grid-template-columns: minmax(0, 1fr) minmax(200px, 240px); }
+        }
+        @media (max-width: 680px) {
+            .layout { grid-template-columns: minmax(0, 1fr); }
+            .sidebar { padding: 18px 20px; }
+            .brand { padding-bottom: 12px; margin-bottom: 12px; }
+            .new-chat { width: auto; margin-top: 12px; }
+            main { padding-block: 24px; }
+            .chat-window { min-height: 230px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar" aria-label="Chat settings">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">GT</span>
+                <span>College of Computing <span class="brand-school">Georgia Tech</span></span>
+            </div>
+
+            <label for="dataset_id">Knowledge dataset</label>
+            <select id="dataset_id" name="dataset_id" form="chat-form" required>
+                <option value="">Select a dataset</option>
+                {% for dataset in datasets %}
+                    <option value="{{ dataset.id }}" {% if selected_dataset_id == dataset.id|stringformat:"s" %}selected{% endif %}>
+                        {{ dataset.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            {% if history %}
+                <form method="post">
+                    {% csrf_token %}
+                    <button class="new-chat" type="submit" name="action" value="new_chat">New chat</button>
+                </form>
 
         .chat-page .composer button {
             padding: 10px 22px;
@@ -352,18 +520,71 @@
             {% else %}
                 <h3>{{ result.title|default:"Untitled Source" }}</h3>
             {% endif %}
+        </aside>
 
-            {% if result.temporary_upload %}
-                <p class="metadata">Temporary upload; not saved</p>
-            {% endif %}
+        <main>
+            <header class="page-header">
+                <h1>CoC Student Assistant</h1>
+                <p>Find answers about registration, advising, degree requirements, and other College of Computing resources.</p>
+            </header>
 
-            <details>
-                <summary>View supporting passage</summary>
-                <p>{{ result.content }}</p>
-            </details>
-        </section>
-    {% endfor %}
-    {% endif %}
+            <div class="workspace{% if results %} has-sources{% endif %}">
+                <section class="conversation" aria-label="Conversation">
+                    <div class="chat-window" id="chat-window" tabindex="0" role="region" aria-label="Chat messages">
+                        {% for message in history %}
+                            <div class="message {{ message.role }}">
+                                <p class="message-label">{% if message.role == "user" %}You{% else %}Assistant{% endif %}</p>
+                                <div class="message-body">{{ message.content|linebreaksbr }}</div>
+                            </div>
+                        {% empty %}
+                            <div class="chat-empty">
+                                <span class="empty-mark" aria-hidden="true">?</span>
+                                <h2>What can I help you find?</h2>
+                                <p>Choose a dataset, then ask a question about that topic.</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <form class="composer" id="chat-form" method="post">
+                        {% csrf_token %}
+                        {% if error_message %}
+                            <p class="error" role="status">{{ error_message }}</p>
+                        {% endif %}
+                        <label for="question">Your question</label>
+                        <textarea id="question" name="question" rows="2" placeholder="For example, how do I find my academic advisor?" required>{{ question }}</textarea>
+                        <div class="composer-footer">
+                            <span class="status" id="submit-status" role="status"></span>
+                            <button class="send" id="send-question" type="submit">Send question</button>
+                        </div>
+                    </form>
+                </section>
+
+                {% if results %}
+                    <aside class="sources" aria-labelledby="source-heading">
+                        <h2 id="source-heading">Latest answer sources</h2>
+                        <ol>
+                            {% for result in results %}
+                                <li>
+                                    <strong class="source-title">
+                                        {{ forloop.counter }}.
+                                        {% if result.source_url %}
+                                            <a href="{{ result.source_url }}" target="_blank" rel="noopener noreferrer">{{ result.title|default:"Untitled source" }}</a>
+                                        {% else %}
+                                            {{ result.title|default:"Untitled source" }}
+                                        {% endif %}
+                                    </strong>
+                                    <details>
+                                        <summary>View passage</summary>
+                                        <p>{{ result.content }}</p>
+                                    </details>
+                                </li>
+                            {% endfor %}
+                        </ol>
+                    </aside>
+                {% endif %}
+            </div>
+        </main>
+    </div>
 
     {% if request.user.is_staff %}
         <section class="knowledge-base-actions">
@@ -397,6 +618,21 @@
 <script>
         // Keep the newest message visible inside the chat window
         const chatWindow = document.getElementById("chat-window");
+        const chatForm = document.getElementById("chat-form");
+        const sendButton = document.getElementById("send-question");
+        const status = document.getElementById("submit-status");
+
         chatWindow.scrollTop = chatWindow.scrollHeight;
+        chatForm.addEventListener("submit", () => {
+            sendButton.disabled = true;
+            status.textContent = "Generating a response…";
+        });
+        window.addEventListener("pageshow", () => {
+            sendButton.disabled = false;
+            status.textContent = "";
+        });
+    </script>
+</body>
+</html>
 </script>
 {% endblock %}
