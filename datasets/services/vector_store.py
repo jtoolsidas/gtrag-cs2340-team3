@@ -1,8 +1,15 @@
 
+import re
+
 import chromadb
 
 from datasets.services.embedding_service import generate_embeddings
 
+
+CALENDAR_TERM_PATTERN = re.compile(
+    r"\b(Spring|Summer|Fall)\s+(20\d{2})\b",
+    re.IGNORECASE,
+)
 
 # Store Chroma's persistent database in the project directory.
 client = chromadb.PersistentClient(path="./chroma_db")
@@ -57,17 +64,34 @@ def search_chunks(query, limit=3, dataset_id=None):
     query_embedding = generate_embeddings([query])[0]
 
     where = {"dataset_id": dataset_id} if dataset_id is not None else None
+    collection_count = collection.count()
 
-    results = collection.query(
-        query_embeddings=[query_embedding],
-        n_results=min(limit, collection.count()) if collection.count() else 0,
-        where=where,
-        include=["documents", "metadatas", "distances"],
-    ) if collection.count() else {
-        "documents": [[]],
-        "metadatas": [[]],
-        "distances": [[]],
-    }
+    if collection_count:
+        query_options = {
+            "query_embeddings": [query_embedding],
+            "n_results": min(limit, collection_count),
+            "where": where,
+            "include": ["documents", "metadatas", "distances"],
+        }
+
+        term_match = CALENDAR_TERM_PATTERN.search(query)
+        if term_match:
+            term = "{} {}".format(
+                term_match.group(1).capitalize(),
+                term_match.group(2),
+            )
+            # Calendar exports use this label to keep adjacent terms out of results.
+            query_options["where_document"] = {
+                "$contains": "Term: {}".format(term)
+            }
+
+        results = collection.query(**query_options)
+    else:
+        results = {
+            "documents": [[]],
+            "metadatas": [[]],
+            "distances": [[]],
+        }
 
     matches = []
 

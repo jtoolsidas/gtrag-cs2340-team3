@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}College of Computing | Georgia Tech{% endblock %}</title>
+    <style>
+        :root {
+            --gt-navy: #003057;
+            --gt-gold: #b3a369;
+            --gt-gold-dark: #a39765;
+            --gt-ink: #252525;
+            --gt-muted: #666;
+            --gt-border: #dedbd2;
+            --gt-surface: #fff;
+            --gt-page: #f7f6f2;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: var(--gt-ink);
+            background: var(--gt-page);
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.55;
+        }
+
+        a {
+            color: var(--gt-navy);
+        }
+
+        a:hover {
+            color: #005eb8;
+        }
+
+        .site-header {
+            background: var(--gt-surface);
+        }
+
+        .brand-band {
+            min-height: 74px;
+            background: var(--gt-gold);
+        }
+
+        .brand-band-inner,
+        .site-title-inner,
+        .site-nav-inner,
+        .page-frame,
+        .footer-inner,
+        .footer-bottom-inner {
+            width: min(100% - 48px, 1380px);
+            margin: 0 auto;
+        }
+
+        .brand-band-inner {
+            display: flex;
+            min-height: 74px;
+            align-items: center;
+        }
+
+        .gt-wordmark {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: #fff;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            text-decoration: none;
+        }
+
+        .gt-wordmark:hover {
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .gt-monogram {
+            display: inline-grid;
+            width: 52px;
+            height: 42px;
+            place-items: center;
+            border: 2px solid currentColor;
+            font-size: 25px;
+            line-height: 1;
+        }
+
+        .site-title-inner {
+            padding: 14px 0 8px;
+        }
+
+        .site-title {
+            margin: 0;
+            color: #1c3155;
+            font-size: clamp(1.75rem, 3vw, 2.45rem);
+            font-weight: 600;
+            letter-spacing: -0.035em;
+            line-height: 1.2;
+        }
+
+        .site-title a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .site-nav {
+            border-bottom: 1px solid #e6e2d7;
+            background: #fff;
+        }
+
+        .site-nav-inner {
+            display: flex;
+            min-height: 52px;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0;
+        }
+
+        .site-nav a {
+            display: inline-flex;
+            min-height: 38px;
+            align-items: center;
+            padding: 4px 14px;
+            color: #222;
+            font-size: 0.94rem;
+            text-decoration: none;
+        }
+
+        .site-nav a:first-child {
+            padding-left: 4px;
+        }
+
+        .site-nav a + a {
+            border-left: 1px solid var(--gt-gold);
+        }
+
+        .site-nav a:hover,
+        .site-nav a:focus-visible {
+            color: var(--gt-navy);
+            text-decoration: underline;
+            text-decoration-color: var(--gt-gold);
+            text-underline-offset: 5px;
+        }
+
+        .page-frame {
+            min-height: 42vh;
+            padding-top: 30px;
+            padding-bottom: 46px;
+        }
+
+        .site-footer {
+            color: #fff;
+            background: #242424;
+        }
+
+        .footer-inner {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: clamp(20px, 4vw, 58px);
+            padding-top: 38px;
+            padding-bottom: 38px;
+        }
+
+        .footer-column h2 {
+            margin: 0 0 14px;
+            padding-top: 8px;
+            border-top: 1px solid var(--gt-gold);
+            color: var(--gt-gold);
+            font-size: 0.88rem;
+            font-weight: 700;
+            line-height: 1.25;
+            text-transform: uppercase;
+        }
+
+        .footer-column ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .footer-column li + li {
+            margin-top: 8px;
+        }
+
+        .footer-column a {
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .footer-column a:hover,
+        .footer-column a:focus-visible {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .footer-bottom {
+            border-top: 12px solid #c3b878;
+            color: #202020;
+            background: var(--gt-gold-dark);
+        }
+
+        .footer-bottom-inner {
+            display: flex;
+            min-height: 86px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px 28px;
+            padding-top: 14px;
+            padding-bottom: 14px;
+        }
+
+        .footer-institution {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .footer-bottom p {
+            margin: 0;
+            font-size: 0.88rem;
+        }
+
+        @media (max-width: 760px) {
+            .brand-band-inner,
+            .site-title-inner,
+            .site-nav-inner,
+            .page-frame,
+            .footer-inner,
+            .footer-bottom-inner {
+                width: min(100% - 32px, 1380px);
+            }
+
+            .site-nav-inner {
+                padding: 6px 0;
+            }
+
+            .site-nav a {
+                padding-right: 10px;
+                padding-left: 10px;
+                font-size: 0.86rem;
+            }
+
+            .footer-inner {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 480px) {
+            .footer-inner {
+                grid-template-columns: 1fr;
+            }
+
+            .site-nav a {
+                min-height: 34px;
+                padding-right: 8px;
+                padding-left: 8px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <header class="site-header">
+        <div class="brand-band">
+            <div class="brand-band-inner">
+                <a class="gt-wordmark" href="https://www.gatech.edu/" aria-label="Georgia Tech home">
+                    <span class="gt-monogram" aria-hidden="true">GT</span>
+                    <span>Georgia Tech</span>
+                </a>
+            </div>
+        </div>
+        <div class="site-title-inner">
+            <h1 class="site-title">
+                <a href="https://www.cc.gatech.edu/">College of Computing</a>
+            </h1>
+        </div>
+        <nav class="site-nav" aria-label="Main navigation">
+            <div class="site-nav-inner">
+                <a href="{% url 'chat' %}">Chat Assistant</a>
+                <a href="{% url 'dataset_dashboard' %}">Knowledge Base</a>
+                <a href="https://www.cc.gatech.edu/undergraduate-advising">Advising</a>
+                <a href="https://registrar.gatech.edu/current-academic-calendar">Academic Calendar</a>
+                <a href="https://www.cc.gatech.edu/">CoC Home</a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="page-frame">
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <section class="footer-column" aria-labelledby="footer-gt-resources">
+                <h2 id="footer-gt-resources">Georgia Tech Resources</h2>
+                <ul>
+                    <li><a href="https://www.gatech.edu/offices-and-departments">Offices and Departments</a></li>
+                    <li><a href="https://news.gatech.edu/">News Center</a></li>
+                    <li><a href="https://calendar.gatech.edu/">Campus Calendar</a></li>
+                </ul>
+            </section>
+            <section class="footer-column" aria-labelledby="footer-coc-resources">
+                <h2 id="footer-coc-resources">College of Computing Resources</h2>
+                <ul>
+                    <li><a href="https://www.cc.gatech.edu/">College of Computing</a></li>
+                    <li><a href="https://www.cc.gatech.edu/undergraduate-advising">Undergraduate Advising</a></li>
+                    <li><a href="https://registrar.gatech.edu/current-academic-calendar">Academic Calendar</a></li>
+                </ul>
+            </section>
+            <section class="footer-column" aria-labelledby="footer-student-resources">
+                <h2 id="footer-student-resources">Student Resources</h2>
+                <ul>
+                    <li><a href="{% url 'chat' %}">Chat Assistant</a></li>
+                    <li><a href="{% url 'dataset_dashboard' %}">Knowledge Base</a></li>
+                    <li><a href="https://registrar.gatech.edu/registration">Registration</a></li>
+                </ul>
+            </section>
+            <section class="footer-column" aria-labelledby="footer-news">
+                <h2 id="footer-news">News Feed</h2>
+                <ul>
+                    <li><a href="https://www.cc.gatech.edu/news">College of Computing News</a></li>
+                    <li><a href="https://news.gatech.edu/">Georgia Tech News</a></li>
+                </ul>
+            </section>
+        </div>
+        <div class="footer-bottom">
+            <div class="footer-bottom-inner">
+                <span class="footer-institution">Georgia Institute of Technology</span>
+                <p>&copy; {% now "Y" %} Georgia Institute of Technology</p>
+            </div>
+        </div>
+    </footer>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

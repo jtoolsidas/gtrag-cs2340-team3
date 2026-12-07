@@ -15,6 +15,10 @@ GT_COC_DATASET_GROUPS = [
                 "title": "Transient and Special Students",
                 "url": "https://registrar.gatech.edu/registration/transient-students-and-special-students",
             },
+            {
+                "title": "Academic Calender",
+                "url": "https://registrar.gatech.edu/current-academic-calendar",
+            }
         ],
     },
     {

@@ -12,6 +12,11 @@ def save_document_chunks(document):
 
     chunks = split_text(document.extracted_text)
 
+    return replace_document_chunks(document, chunks)
+
+
+def replace_document_chunks(document, chunks):
+    """Replace a document's saved chunks with the supplied text segments."""
     if not chunks:
         raise ValueError("No chunks could be created.")
 

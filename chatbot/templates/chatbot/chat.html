@@ -1,17 +1,10 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RAG Chatbot</title>
+{% extends "chatbot/base.html" %}
 
-    <!-- Georgia Tech typography -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+{% block title %}Chat Assistant | College of Computing{% endblock %}
 
-    <style>
+{% block extra_head %}
+<style>
         :root {
             --gt-navy: #003057;
             --gt-gold: #B3A369;
@@ -22,55 +15,63 @@
             --gt-muted: #666666;
         }
 
-        body {
+        .chat-page {
             font-family: "Roboto", Arial, sans-serif;
             max-width: 850px;
-            margin: 40px auto;
-            padding: 0 20px;
+            margin: 0 auto;
+            padding: 0 0 20px;
             line-height: 1.6;
             color: var(--gt-text);
-            background-color: #FFFFFF;
         }
 
-        h1, h2, h3 {
+        .chat-page h1,
+        .chat-page h2,
+        .chat-page h3 {
             color: var(--gt-navy);
             font-family: "Roboto", Arial, sans-serif;
             font-weight: 700;
         }
 
-        h1 {
+        .chat-page h1 {
             font-size: 2rem;
         }
 
-        form {
+        .chat-page form {
             display: flex;
             flex-direction: column;
             gap: 12px;
             margin: 24px 0;
         }
 
-        select, textarea, button, input {
+        .chat-page select,
+        .chat-page textarea,
+        .chat-page button,
+        .chat-page input {
             padding: 10px;
             font: inherit;
         }
 
-        select, textarea, input[type="file"] {
+        .chat-page select,
+        .chat-page textarea,
+        .chat-page input[type="file"] {
             border: 1px solid var(--gt-border);
             border-radius: 4px;
             background-color: #FFFFFF;
             color: var(--gt-text);
         }
 
-        select:focus, textarea:focus, input:focus {
+        .chat-page select:focus,
+        .chat-page textarea:focus,
+        .chat-page input:focus {
             outline: 2px solid var(--gt-gold);
             border-color: var(--gt-navy);
         }
 
-        textarea {
+        .chat-page textarea {
             min-height: 90px;
         }
 
-        button {
+        .chat-page button {
             cursor: pointer;
             background-color: var(--gt-navy);
             color: #FFFFFF;
@@ -82,17 +83,17 @@
                         border-color 0.2s ease;
         }
 
-        button:hover {
+        .chat-page button:hover {
             background-color: var(--gt-gold);
             border-color: var(--gt-gold);
             color: var(--gt-navy);
         }
 
-        .error {
+        .chat-page .error {
             color: #B00020;
         }
 
-        .result {
+        .chat-page .result {
             border: 1px solid var(--gt-border);
             border-left: 4px solid var(--gt-gold);
             border-radius: 4px;
@@ -101,7 +102,7 @@
             background-color: #FFFFFF;
         }
 
-        .answer-section {
+        .chat-page .answer-section {
             background-color: var(--gt-light-gray);
             border: 1px solid var(--gt-border);
             border-left: 4px solid var(--gt-navy);
@@ -110,52 +111,52 @@
             margin: 24px 0;
         }
 
-        .answer-section h2 {
+        .chat-page .answer-section h2 {
             margin-top: 0;
         }
 
-        .metadata {
+        .chat-page .metadata {
             color: var(--gt-muted);
             font-size: 0.9rem;
         }
 
-        a {
+        .chat-page a {
             color: var(--gt-blue);
             text-decoration: none;
         }
 
-        a:hover {
+        .chat-page a:hover {
             color: var(--gt-navy);
             text-decoration: underline;
         }
 
-        label {
+        .chat-page label {
             color: var(--gt-navy);
             font-weight: 600;
         }
 
-        small {
+        .chat-page small {
             color: var(--gt-muted);
         }
 
         /* Subtitle on the left, New Chat on the right */
-        .intro-row {
+        .chat-page .intro-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 16px;
         }
 
-        .intro-row p {
+        .chat-page .intro-row p {
             margin: 16px 0;
         }
 
-        .new-chat-form {
+        .chat-page .new-chat-form {
             margin: 0;
         }
 
         /* Chat window */
-        .chat-window {
+        .chat-page .chat-window {
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -168,27 +169,27 @@
             border-radius: 4px;
         }
 
-        .chat-empty {
+        .chat-page .chat-empty {
             margin: auto;
             color: var(--gt-muted);
             text-align: center;
         }
 
-        .chat-bubble {
+        .chat-page .chat-bubble {
             max-width: 75%;
             padding: 10px 14px;
             border-radius: 8px;
             overflow-wrap: anywhere;
         }
 
-        .chat-bubble.user {
+        .chat-page .chat-bubble.user {
             align-self: flex-end;
             background: var(--gt-navy);
             color: #FFFFFF;
             border-bottom-right-radius: 3px;
         }
 
-        .chat-bubble.assistant {
+        .chat-page .chat-bubble.assistant {
             align-self: flex-start;
             background: #FFFFFF;
             color: var(--gt-text);
@@ -197,39 +198,41 @@
         }
 
         /* Question box and Ask button on one row */
-        .composer {
+        .chat-page .composer {
             display: flex;
             gap: 10px;
             align-items: stretch;
         }
 
-        .composer textarea {
+        .chat-page .composer textarea {
             flex: 1;
             min-height: 60px;
             resize: vertical;
         }
 
-        .composer button {
+        .chat-page .composer button {
             padding: 10px 22px;
         }
 
-        details {
+        .chat-page details {
             color: var(--gt-text);
         }
 
-        summary {
+        .chat-page summary {
             color: var(--gt-blue);
             cursor: pointer;
             font-weight: 500;
         }
 
-        summary:hover {
+        .chat-page summary:hover {
             color: var(--gt-navy);
         }
-    </style>
-</head>
-<body>
-    <h1>RAG Chatbot</h1>
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="chat-page">
+    <h2>Knowledge Base Assistant</h2>
 
     <!-- Separate form for the New Chat button -->
     <form id="new-chat-form" class="new-chat-form" method="post">
@@ -329,10 +332,13 @@
     {% endfor %}
     {% endif %}
 
-    <script>
+    </main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
         // Keep the newest message visible inside the chat window
         const chatWindow = document.getElementById("chat-window");
         chatWindow.scrollTop = chatWindow.scrollHeight;
-    </script>
-</body>
-</html>
+</script>
+{% endblock %}
