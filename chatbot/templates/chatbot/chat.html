@@ -6,13 +6,6 @@
     <meta name="theme-color" content="#003057">
     <title>GT College of Computing Student Assistant</title>
     <style>
-
-{% extends "chatbot/base.html" %}
-
-{% block title %}Chat Assistant | College of Computing{% endblock %}
-
-{% block extra_head %}
-<style>
         :root {
             color-scheme: light;
             --navy: #003057;
@@ -44,28 +37,6 @@
         }
 
         .brand {
-        .chat-page {
-            font-family: "Roboto", Arial, sans-serif;
-            max-width: 850px;
-            margin: 0 auto;
-            padding: 0 0 20px;
-            line-height: 1.6;
-            color: var(--gt-text);
-        }
-
-        .chat-page h1,
-        .chat-page h2,
-        .chat-page h3 {
-            color: var(--gt-navy);
-            font-family: "Roboto", Arial, sans-serif;
-            font-weight: 700;
-        }
-
-        .chat-page h1 {
-            font-size: 2rem;
-        }
-
-        .chat-page form {
             display: flex;
             align-items: center;
             gap: 12px;
@@ -136,148 +107,6 @@
         }
 
         .chat-window {
-            margin: 24px 0;
-        }
-
-        .chat-page select,
-        .chat-page textarea,
-        .chat-page button,
-        .chat-page input {
-            padding: 10px;
-            font: inherit;
-        }
-
-        .chat-page select,
-        .chat-page textarea,
-        .chat-page input[type="file"] {
-            border: 1px solid var(--gt-border);
-            border-radius: 4px;
-            background-color: #FFFFFF;
-            color: var(--gt-text);
-        }
-
-        .chat-page select:focus,
-        .chat-page textarea:focus,
-        .chat-page input:focus {
-            outline: 2px solid var(--gt-gold);
-            border-color: var(--gt-navy);
-        }
-
-        .chat-page textarea {
-            min-height: 90px;
-        }
-
-        .chat-page button {
-            cursor: pointer;
-            background-color: var(--gt-navy);
-            color: #FFFFFF;
-            border: 2px solid var(--gt-navy);
-            border-radius: 4px;
-            font-weight: 600;
-            transition: background-color 0.2s ease,
-                        color 0.2s ease,
-                        border-color 0.2s ease;
-        }
-
-        .chat-page button:hover {
-            background-color: var(--gt-gold);
-            border-color: var(--gt-gold);
-            color: var(--gt-navy);
-        }
-
-        .chat-page .error {
-            color: #B00020;
-        }
-
-        .messages {
-            padding: 0;
-            list-style: none;
-        }
-
-        .messages .success {
-            color: #176B36;
-        }
-
-        .messages .error {
-            color: #B00020;
-        }
-
-        .knowledge-base-actions {
-            border-top: 1px solid var(--gt-border);
-            margin-top: 32px;
-            padding-top: 16px;
-        }
-
-        .knowledge-base-actions form {
-            display: inline-block;
-            margin: 8px 8px 8px 0;
-        }
-
-        .result {
-        .chat-page .result {
-            border: 1px solid var(--gt-border);
-            border-left: 4px solid var(--gt-gold);
-            border-radius: 4px;
-            padding: 16px;
-            margin: 16px 0;
-            background-color: #FFFFFF;
-        }
-
-        .chat-page .answer-section {
-            background-color: var(--gt-light-gray);
-            border: 1px solid var(--gt-border);
-            border-left: 4px solid var(--gt-navy);
-            border-radius: 4px;
-            padding: 20px;
-            margin: 24px 0;
-        }
-
-        .chat-page .answer-section h2 {
-            margin-top: 0;
-        }
-
-        .chat-page .metadata {
-            color: var(--gt-muted);
-            font-size: 0.9rem;
-        }
-
-        .chat-page a {
-            color: var(--gt-blue);
-            text-decoration: none;
-        }
-
-        .chat-page a:hover {
-            color: var(--gt-navy);
-            text-decoration: underline;
-        }
-
-        .chat-page label {
-            color: var(--gt-navy);
-            font-weight: 600;
-        }
-
-        .chat-page small {
-            color: var(--gt-muted);
-        }
-
-        /* Subtitle on the left, New Chat on the right */
-        .chat-page .intro-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .chat-page .intro-row p {
-            margin: 16px 0;
-        }
-
-        .chat-page .new-chat-form {
-            margin: 0;
-        }
-
-        /* Chat window */
-        .chat-page .chat-window {
             display: flex;
             flex-direction: column;
             gap: 18px;
@@ -292,7 +121,6 @@
             justify-items: center;
             gap: 10px;
             max-width: 320px;
-        .chat-page .chat-empty {
             margin: auto;
             text-align: center;
         }
@@ -313,38 +141,6 @@
             width: 100%;
             min-height: 76px;
             padding: 10px 12px;
-        .chat-page .chat-bubble {
-            max-width: 75%;
-            padding: 10px 14px;
-            border-radius: 8px;
-            overflow-wrap: anywhere;
-        }
-
-        .chat-page .chat-bubble.user {
-            align-self: flex-end;
-            background: var(--gt-navy);
-            color: #FFFFFF;
-            border-bottom-right-radius: 3px;
-        }
-
-        .chat-page .chat-bubble.assistant {
-            align-self: flex-start;
-            background: #FFFFFF;
-            color: var(--gt-text);
-            border: 1px solid var(--gt-border);
-            border-bottom-left-radius: 3px;
-        }
-
-        /* Question box and Ask button on one row */
-        .chat-page .composer {
-            display: flex;
-            gap: 10px;
-            align-items: stretch;
-        }
-
-        .chat-page .composer textarea {
-            flex: 1;
-            min-height: 60px;
             resize: vertical;
             color: var(--ink);
             border: 1px solid #a8b6bf;
@@ -402,123 +198,6 @@
                     {% csrf_token %}
                     <button class="new-chat" type="submit" name="action" value="new_chat">New chat</button>
                 </form>
-
-        .chat-page .composer button {
-            padding: 10px 22px;
-        }
-
-        .chat-page details {
-            color: var(--gt-text);
-        }
-
-        .chat-page summary {
-            color: var(--gt-blue);
-            cursor: pointer;
-            font-weight: 500;
-        }
-
-        .chat-page summary:hover {
-            color: var(--gt-navy);
-        }
-</style>
-{% endblock %}
-
-{% block content %}
-<main class="chat-page">
-    <h2>Knowledge Base Assistant</h2>
-
-    {% if messages %}
-        <ul class="messages" aria-live="polite">
-            {% for message in messages %}
-                <li class="{{ message.tags }}">{{ message }}</li>
-            {% endfor %}
-        </ul>
-    {% endif %}
-
-    <!-- Separate form for the New Chat button -->
-    <form id="new-chat-form" class="new-chat-form" method="post">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="new_chat">
-    </form>
-
-    <div class="intro-row">
-        <p>Ask about the knowledge base, or attach PDF/TXT files for this question only.</p>
-        {% if history %}
-            <button type="submit" form="new-chat-form">New Chat</button>
-        {% endif %}
-    </div>
-
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-
-        <label for="dataset_id">Dataset</label>
-        <select id="dataset_id" name="dataset_id">
-            <option value="">Select a dataset</option>
-            {% for dataset in datasets %}
-                <option
-                    value="{{ dataset.id }}"
-                    {% if selected_dataset_id == dataset.id|stringformat:"s" %}
-                        selected
-                    {% endif %}
-                >
-                    {{ dataset.name }}
-                </option>
-            {% endfor %}
-        </select>
-
-        <label for="documents">Temporary documents (PDF or TXT, up to 3 files)</label>
-        <input
-            id="documents"
-            name="documents"
-            type="file"
-            accept=".pdf,.txt,application/pdf,text/plain"
-            multiple
-        >
-        <small>Uploads are used for this question and are not saved to your knowledge base.</small>
-
-        <!-- Conversation: questions on the right, answers on the left -->
-        <div class="chat-window" id="chat-window">
-            {% for m in history %}
-                <div class="chat-bubble {{ m.role }}">
-                    {{ m.content|linebreaksbr }}
-                </div>
-            {% empty %}
-                <p class="chat-empty">Your conversation will appear here.</p>
-            {% endfor %}
-        </div>
-
-        {% if error_message %}
-            <p class="error">{{ error_message }}</p>
-        {% endif %}
-
-        <!-- Question box + Ask button -->
-        <div class="composer">
-            <textarea
-                id="question"
-                name="question"
-                placeholder="Ask something about your documents..."
-                required
-            >{{ question }}</textarea>
-            <button type="submit">Ask Chatbot</button>
-        </div>
-    </form>
-
-    <!-- Retrieved sources -->
-    {% if results %}
-    <h2>Sources</h2>
-
-    {% for result in results %}
-        <section class="result">
-            {% if result.source_url %}
-                <h3>
-                    <a href="{{ result.source_url }}"
-                    target="_blank"
-                    rel="noopener noreferrer">
-                        {{ result.title|default:"Untitled Source" }}
-                    </a>
-                </h3>
-            {% else %}
-                <h3>{{ result.title|default:"Untitled Source" }}</h3>
             {% endif %}
         </aside>
 
@@ -586,37 +265,7 @@
         </main>
     </div>
 
-    {% if request.user.is_staff %}
-        <section class="knowledge-base-actions">
-            <h2>Knowledge Base Administration</h2>
-            <p>
-                Reload reprocesses saved documents. Clear removes the index
-                but keeps saved documents.
-            </p>
-            <form method="post" action="{% url 'manage_knowledge_base' %}">
-                {% csrf_token %}
-                <input type="hidden" name="action" value="reload">
-                <button type="submit">Reload Knowledge Base</button>
-            </form>
-            <form
-                method="post"
-                action="{% url 'manage_knowledge_base' %}"
-                onsubmit="return confirm('Clear the indexed knowledge base? Saved documents will be kept.');"
-            >
-                {% csrf_token %}
-                <input type="hidden" name="action" value="clear">
-                <button type="submit">Clear Knowledge Base</button>
-            </form>
-        </section>
-    {% endif %}
-
     <script>
-    </main>
-{% endblock %}
-
-{% block extra_scripts %}
-<script>
-        // Keep the newest message visible inside the chat window
         const chatWindow = document.getElementById("chat-window");
         const chatForm = document.getElementById("chat-form");
         const sendButton = document.getElementById("send-question");
@@ -634,5 +283,3 @@
     </script>
 </body>
 </html>
-</script>
-{% endblock %}
