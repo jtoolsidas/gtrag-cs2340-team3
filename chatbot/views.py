@@ -85,11 +85,12 @@ def chat_view(request):
 
                 answer = response["answer"]
                 results = response["sources"]
+                status = response.get("status", "answered")
 
                 # Save this exchange so the next question can build on it
                 history = (history + [
                     {"role": "user", "content": question},
-                    {"role": "assistant", "content": answer},
+                    {"role": "assistant", "content": answer, "status": status},
                 ])[-HISTORY_LIMIT:]
                 request.session["chat_history"] = history
                 request.session["chat_dataset_id"] = selected_dataset_id
@@ -97,7 +98,7 @@ def chat_view(request):
                 # Clear the input box for the next question
                 question = ""
 
-                if not results:
+                if not results and status == "answered":
                     error_message = (
                         "No relevant passages were found in the selected "
                         "dataset or uploaded documents."
