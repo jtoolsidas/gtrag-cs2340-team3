@@ -1,6 +1,20 @@
 from django.db import models
 
 
+class ChatResponseMetric(models.Model):
+    class Outcome(models.TextChoices):
+        ANSWERED = "answered", "Answered"
+        NO_SOURCES = "no_sources", "No relevant sources"
+        FAILED = "failed", "Failed"
+
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    latency_ms = models.PositiveIntegerField()
+    outcome = models.CharField(max_length=12, choices=Outcome.choices)
+
+    class Meta:
+        verbose_name_plural = "chatbot performance metrics"
+
+
 class AccuracyTestCase(models.Model):
     dataset = models.ForeignKey(
         "datasets.Dataset",

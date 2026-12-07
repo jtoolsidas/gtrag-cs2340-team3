@@ -146,7 +146,7 @@ def accuracy_dashboard(request):
                 pk=request.POST.get("run_id"),
             )
 
-            answer = request.POST.get(
+            answer = test_run.actual_answer or request.POST.get(
                 "actual_answer", ""
             ).strip()
 
@@ -171,7 +171,7 @@ def accuracy_dashboard(request):
                 test_run.notes = request.POST.get(
                     "notes", ""
                 ).strip()
-                test_run.save()
+                test_run.save(update_fields=["actual_answer", "status", "notes"])
 
                 messages.success(request, "Review saved.")
 

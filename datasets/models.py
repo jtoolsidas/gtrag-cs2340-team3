@@ -23,6 +23,7 @@ class Document(models.Model):
     SOURCE_CHOICES = [
         ("file", "Uploaded File"),
         ("url", "Website URL"),
+        ("csv", "CSV Calendar Export"),
     ]
 
     dataset = models.ForeignKey(

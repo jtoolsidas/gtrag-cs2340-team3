@@ -9,7 +9,7 @@ from litellm.exceptions import ServiceUnavailableError, Timeout
 def generate_text(system_prompt, user_prompt):
     model = os.getenv(
         "LLM_MODEL",
-        "groq/openai/gpt-oss-120b"
+        "gemini/gemini-3.5-flash-lite"
     )
 
     messages = [
