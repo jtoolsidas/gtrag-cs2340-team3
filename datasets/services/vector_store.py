@@ -1,10 +1,10 @@
 import os
 import re
 
-import chromadb
 from django.conf import settings
 
 from datasets.services.embedding_service import generate_embeddings
+from datasets.services.simple_collection import SimpleCollection
 
 
 CALENDAR_TERM_PATTERN = re.compile(
@@ -12,26 +12,21 @@ CALENDAR_TERM_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
-# Store Chroma's persistent database in the project directory.
+# Vectors are stored in a single file inside the project directory.
 # Built from BASE_DIR (not a relative path) so it resolves the same way
 # no matter which working directory the web server starts in.
-# Set CHROMA_DB_PATH to override.
-CHROMA_DB_PATH = os.environ.get(
-    "CHROMA_DB_PATH",
-    str(settings.BASE_DIR / "chroma_db"),
+# Set VECTOR_DB_PATH to override.
+VECTOR_DB_PATH = os.environ.get(
+    "VECTOR_DB_PATH",
+    str(settings.BASE_DIR / "vector_db"),
 )
 
-client = chromadb.PersistentClient(path=CHROMA_DB_PATH)
-
-collection = client.get_or_create_collection(
-    name="dataset_chunks",
-    metadata={"hnsw:space": "cosine"},
-)
+collection = SimpleCollection(VECTOR_DB_PATH)
 
 
 def index_chunks(document):
     """
-    Generate embeddings and save a document's chunks to ChromaDB.
+    Generate embeddings and save a document's chunks to the vector store.
     """
     chunks = list(document.chunks.order_by("chunk_index"))
 
