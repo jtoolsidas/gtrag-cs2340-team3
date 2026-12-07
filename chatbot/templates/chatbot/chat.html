@@ -93,6 +93,31 @@
             color: #B00020;
         }
 
+        .messages {
+            padding: 0;
+            list-style: none;
+        }
+
+        .messages .success {
+            color: #176B36;
+        }
+
+        .messages .error {
+            color: #B00020;
+        }
+
+        .knowledge-base-actions {
+            border-top: 1px solid var(--gt-border);
+            margin-top: 32px;
+            padding-top: 16px;
+        }
+
+        .knowledge-base-actions form {
+            display: inline-block;
+            margin: 8px 8px 8px 0;
+        }
+
+        .result {
         .chat-page .result {
             border: 1px solid var(--gt-border);
             border-left: 4px solid var(--gt-gold);
@@ -234,6 +259,14 @@
 <main class="chat-page">
     <h2>Knowledge Base Assistant</h2>
 
+    {% if messages %}
+        <ul class="messages" aria-live="polite">
+            {% for message in messages %}
+                <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
     <!-- Separate form for the New Chat button -->
     <form id="new-chat-form" class="new-chat-form" method="post">
         {% csrf_token %}
@@ -332,6 +365,31 @@
     {% endfor %}
     {% endif %}
 
+    {% if request.user.is_staff %}
+        <section class="knowledge-base-actions">
+            <h2>Knowledge Base Administration</h2>
+            <p>
+                Reload reprocesses saved documents. Clear removes the index
+                but keeps saved documents.
+            </p>
+            <form method="post" action="{% url 'manage_knowledge_base' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="reload">
+                <button type="submit">Reload Knowledge Base</button>
+            </form>
+            <form
+                method="post"
+                action="{% url 'manage_knowledge_base' %}"
+                onsubmit="return confirm('Clear the indexed knowledge base? Saved documents will be kept.');"
+            >
+                {% csrf_token %}
+                <input type="hidden" name="action" value="clear">
+                <button type="submit">Clear Knowledge Base</button>
+            </form>
+        </section>
+    {% endif %}
+
+    <script>
     </main>
 {% endblock %}
 
