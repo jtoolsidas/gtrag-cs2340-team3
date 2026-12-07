@@ -125,6 +125,7 @@ class WebpageIngestionTests(TestCase):
 
 class DatasetDeletionTests(TestCase):
     def setUp(self):
+        self.client.force_login(User.objects.create_user(username="staff", is_staff=True))
         self.dataset = Dataset.objects.create(name="Dataset to delete")
         self.document = Document.objects.create(
             dataset=self.dataset,

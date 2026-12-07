@@ -17,6 +17,7 @@ from django.contrib import messages
 logger = logging.getLogger(__name__)
 
 
+@staff_member_required
 def dataset_dashboard(request):
     datasets = Dataset.objects.all().order_by("-updated_at")
     return render(
@@ -95,6 +96,7 @@ def manage_knowledge_base(request):
     return redirect("chat")
 
 
+@staff_member_required
 def create_dataset(request):
     if request.method == "POST":
         form = DatasetForm(request.POST)
@@ -111,6 +113,7 @@ def create_dataset(request):
     )
 
 
+@staff_member_required
 def delete_dataset(request, dataset_id):
     dataset = get_object_or_404(Dataset, id=dataset_id)
 
@@ -160,6 +163,7 @@ def delete_dataset(request, dataset_id):
 
 
 
+@staff_member_required
 def upload_document(request, dataset_id):
     dataset = get_object_or_404(Dataset, id=dataset_id)
 

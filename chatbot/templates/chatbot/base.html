@@ -286,7 +286,9 @@
         <nav class="site-nav" aria-label="Main navigation">
             <div class="site-nav-inner">
                 <a href="{% url 'chat' %}">Chat Assistant</a>
-                <a href="{% url 'dataset_dashboard' %}">Knowledge Base</a>
+                {% if request.user.is_staff %}
+                    <a href="{% url 'dataset_dashboard' %}">Knowledge Base</a>
+                {% endif %}
                 <a href="https://www.cc.gatech.edu/undergraduate-advising">Advising</a>
                 <a href="https://registrar.gatech.edu/current-academic-calendar">Academic Calendar</a>
                 <a href="https://www.cc.gatech.edu/">CoC Home</a>
@@ -320,7 +322,9 @@
                 <h2 id="footer-student-resources">Student Resources</h2>
                 <ul>
                     <li><a href="{% url 'chat' %}">Chat Assistant</a></li>
-                    <li><a href="{% url 'dataset_dashboard' %}">Knowledge Base</a></li>
+                    {% if request.user.is_staff %}
+                        <li><a href="{% url 'dataset_dashboard' %}">Knowledge Base</a></li>
+                    {% endif %}
                     <li><a href="https://registrar.gatech.edu/registration">Registration</a></li>
                 </ul>
             </section>
