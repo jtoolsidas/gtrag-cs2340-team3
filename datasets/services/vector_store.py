@@ -1,7 +1,8 @@
-
+import os
 import re
 
 import chromadb
+from django.conf import settings
 
 from datasets.services.embedding_service import generate_embeddings
 
@@ -12,7 +13,15 @@ CALENDAR_TERM_PATTERN = re.compile(
 )
 
 # Store Chroma's persistent database in the project directory.
-client = chromadb.PersistentClient(path="./chroma_db")
+# Built from BASE_DIR (not a relative path) so it resolves the same way
+# no matter which working directory the web server starts in.
+# Set CHROMA_DB_PATH to override.
+CHROMA_DB_PATH = os.environ.get(
+    "CHROMA_DB_PATH",
+    str(settings.BASE_DIR / "chroma_db"),
+)
+
+client = chromadb.PersistentClient(path=CHROMA_DB_PATH)
 
 collection = client.get_or_create_collection(
     name="dataset_chunks",
