@@ -152,18 +152,6 @@
         .send:disabled { opacity: .65; cursor: wait; }
         .status { color: var(--muted); font-size: .875rem; }
         .error { margin-bottom: 12px; color: #922637; font-size: .9rem; }
-        .messages { margin: 0 0 16px; padding: 0; list-style: none; }
-        .messages .success { color: #176b36; }
-        .messages .error { color: #922637; }
-
-        .knowledge-base-actions {
-            margin-top: 32px;
-            padding-top: 16px;
-            border-top: 1px solid var(--line);
-        }
-        .knowledge-base-actions h2 { margin-bottom: 8px; font: 700 1.2rem Georgia, serif; }
-        .knowledge-base-actions p { margin-bottom: 12px; color: var(--muted); }
-        .knowledge-base-actions form { display: inline-block; margin: 0 8px 8px 0; }
 
         .sources { padding: 16px; }
         .sources h2 { font: 700 1.2rem Georgia, serif; }
@@ -226,14 +214,6 @@
                 <p>Find answers about registration, advising, degree requirements, and other College of Computing resources.</p>
             </header>
 
-            {% if messages %}
-                <ul class="messages" aria-live="polite">
-                    {% for message in messages %}
-                        <li class="{{ message.tags }}">{{ message }}</li>
-                    {% endfor %}
-                </ul>
-            {% endif %}
-
             <div class="workspace{% if results %} has-sources{% endif %}">
                 <section class="conversation" aria-label="Conversation">
                     <div class="chat-window" id="chat-window" tabindex="0" role="region" aria-label="Chat messages">
@@ -294,27 +274,6 @@
                     </aside>
                 {% endif %}
             </div>
-
-            {% if request.user.is_superuser %}
-                <section class="knowledge-base-actions" aria-labelledby="knowledge-base-heading">
-                    <h2 id="knowledge-base-heading">Knowledge Base Administration</h2>
-                    <p>Reload reprocesses saved documents. Clear removes the index but keeps saved documents.</p>
-                    <form method="post" action="{% url 'manage_knowledge_base' %}">
-                        {% csrf_token %}
-                        <input type="hidden" name="action" value="reload">
-                        <button class="send" type="submit">Reload Knowledge Base</button>
-                    </form>
-                    <form
-                        method="post"
-                        action="{% url 'manage_knowledge_base' %}"
-                        onsubmit="return confirm('Clear the indexed knowledge base? Saved documents will be kept.');"
-                    >
-                        {% csrf_token %}
-                        <input type="hidden" name="action" value="clear">
-                        <button class="send" type="submit">Clear Knowledge Base</button>
-                    </form>
-                </section>
-            {% endif %}
         </main>
     </div>
 

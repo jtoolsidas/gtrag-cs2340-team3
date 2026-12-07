@@ -185,19 +185,11 @@ class KnowledgeBaseAdministrationTests(TestCase):
             is_staff=True,
         )
 
-    def test_controls_are_visible_only_to_superusers(self):
+    def test_controls_are_visible_only_to_staff(self):
         response = self.client.get(reverse("chat"))
         self.assertNotContains(response, "Knowledge Base Administration")
 
         self.client.force_login(self.staff)
-        response = self.client.get(reverse("chat"))
-        self.assertNotContains(response, "Knowledge Base Administration")
-
-        superuser = User.objects.create_superuser(
-            username="superuser",
-            password="test-password-123",
-        )
-        self.client.force_login(superuser)
         response = self.client.get(reverse("chat"))
         self.assertContains(response, "Reload Knowledge Base")
         self.assertContains(response, "Clear Knowledge Base")
