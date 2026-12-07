@@ -146,6 +146,8 @@
             border: 1px solid #a8b6bf;
             border-radius: 8px;
         }
+        .composer input[type="file"] { display: block; max-width: 100%; font: inherit; }
+        .composer small { color: var(--muted); }
         .composer-footer { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 10px; }
         .send { background: var(--gold); color: var(--navy); }
         .send:hover { background: #eed7a0; }
@@ -153,12 +155,23 @@
         .status { color: var(--muted); font-size: .875rem; }
         .error { margin-bottom: 12px; color: #922637; font-size: .9rem; }
 
+        .knowledge-base-actions {
+            border-top: 1px solid var(--line);
+            margin-top: 32px;
+            padding-top: 16px;
+        }
+        .knowledge-base-actions form {
+            display: inline-block;
+            margin: 8px 8px 8px 0;
+        }
+
         .sources { padding: 16px; }
         .sources h2 { font: 700 1.2rem Georgia, serif; }
         .sources ol { margin: 0; padding: 0; list-style: none; }
         .sources li { padding: 12px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
         .sources li:last-child { padding-bottom: 0; border-bottom: 0; }
         .source-title { display: block; font-size: .9rem; font-weight: 650; }
+        .metadata { margin-top: 4px; color: var(--muted); font-size: .85rem; }
         summary { cursor: pointer; color: #105982; margin-top: 5px; font-size: .85rem; }
         details p { margin-top: 8px; color: var(--muted); font-size: .85rem; white-space: pre-wrap; }
 
@@ -191,7 +204,7 @@
             </div>
 
             <label for="dataset_id">Knowledge dataset</label>
-            <select id="dataset_id" name="dataset_id" form="chat-form" required>
+            <select id="dataset_id" name="dataset_id" form="chat-form">
                 <option value="">Select a dataset</option>
                 {% for dataset in datasets %}
                     <option value="{{ dataset.id }}" {% if selected_dataset_id == dataset.id|stringformat:"s" %}selected{% endif %}>
@@ -236,13 +249,22 @@
                         {% endfor %}
                     </div>
 
-                    <form class="composer" id="chat-form" method="post">
+                    <form class="composer" id="chat-form" method="post" enctype="multipart/form-data">
                         {% csrf_token %}
                         {% if error_message %}
                             <p class="error" role="status">{{ error_message }}</p>
                         {% endif %}
                         <label for="question">Your question</label>
                         <textarea id="question" name="question" rows="2" placeholder="For example, how do I find my academic advisor?" required>{{ question }}</textarea>
+                        <label for="documents">Attach PDF or TXT documents (up to 3 files, 5 MB each)</label>
+                        <input
+                            id="documents"
+                            name="documents"
+                            type="file"
+                            accept=".pdf,.txt,application/pdf,text/plain"
+                            multiple
+                        >
+                        <small>Uploaded files are used only for this question and are not saved.</small>
                         <div class="composer-footer">
                             <span class="status" id="submit-status" role="status"></span>
                             <button class="send" id="send-question" type="submit">Send question</button>
@@ -264,6 +286,9 @@
                                             {{ result.title|default:"Untitled source" }}
                                         {% endif %}
                                     </strong>
+                                    {% if result.temporary_upload %}
+                                        <p class="metadata">Temporary upload; not saved</p>
+                                    {% endif %}
                                     <details>
                                         <summary>View passage</summary>
                                         <p>{{ result.content }}</p>
@@ -274,6 +299,30 @@
                     </aside>
                 {% endif %}
             </div>
+
+            {% if request.user.is_staff %}
+                <section class="knowledge-base-actions">
+                    <h2>Knowledge Base Administration</h2>
+                    <p>
+                        Reload reprocesses saved documents. Clear removes the index
+                        but keeps saved documents.
+                    </p>
+                    <form method="post" action="{% url 'manage_knowledge_base' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="reload">
+                        <button type="submit">Reload Knowledge Base</button>
+                    </form>
+                    <form
+                        method="post"
+                        action="{% url 'manage_knowledge_base' %}"
+                        onsubmit="return confirm('Clear the indexed knowledge base? Saved documents will be kept.');"
+                    >
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="clear">
+                        <button type="submit">Clear Knowledge Base</button>
+                    </form>
+                </section>
+            {% endif %}
         </main>
     </div>
 
