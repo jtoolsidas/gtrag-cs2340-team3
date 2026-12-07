@@ -1,11 +1,22 @@
 import math
-import os
-import time
 
-from datasets.services.api_providers import ProviderUnavailable, post_json
+# Load the embedding function once and reuse it.
+# The import is done lazily so Django can still start if chromadb's
+# embedding utilities are unavailable.
+_embedding_function = None
 
-DEFAULT_EMBEDDING_MODEL = "gemini/gemini-embedding-001"
-BATCH_SIZE = 50
+
+def get_embedding_model():
+    global _embedding_function
+
+    if _embedding_function is None:
+        from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
+
+        # Runs all-MiniLM-L6-v2 on ONNX Runtime instead of PyTorch,
+        # which keeps the install small enough for PythonAnywhere.
+        _embedding_function = DefaultEmbeddingFunction()
+
+    return _embedding_function
 
 
 def _normalize(vector):
@@ -16,48 +27,15 @@ def _normalize(vector):
     return [x / norm for x in values]
 
 
-def _embed_batch(model, batch):
-    for attempt in range(2):
-        try:
-            data = post_json(model, "embeddings", {"input": batch}, 60)
-            break
-        except ProviderUnavailable as error:
-            if attempt == 1:
-                raise RuntimeError(
-                    "The embedding provider is temporarily unavailable. "
-                    "Please try again."
-                ) from error
-            time.sleep(3)
-
-    items = data["data"]
-
-    # Some providers omit "index"; the order of "data" matches the input.
-    if all("index" in item for item in items):
-        items = sorted(items, key=lambda item: item["index"])
-
-    if len(items) != len(batch):
-        raise RuntimeError(
-            "The embedding provider returned {} vectors for {} texts.".format(
-                len(items), len(batch)
-            )
-        )
-
-    return [_normalize(item["embedding"]) for item in items]
-
-
 def generate_embeddings(texts):
     """
-    Convert a list of text strings into numerical vectors using an
-    embeddings API (no local model, no PyTorch/ONNX download).
+    Convert a list of text strings into numerical vectors.
     """
     if not texts:
         return []
 
-    model = os.getenv("EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL)
-    texts = list(texts)
-    embeddings = []
+    model = get_embedding_model()
 
-    for start in range(0, len(texts), BATCH_SIZE):
-        embeddings.extend(_embed_batch(model, texts[start:start + BATCH_SIZE]))
+    embeddings = model(list(texts))
 
-    return embeddings
+    return [_normalize(vector) for vector in embeddings]

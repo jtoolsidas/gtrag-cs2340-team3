@@ -1,23 +1,9 @@
+
 import os
 import time
-from types import SimpleNamespace
 
-from datasets.services.api_providers import ProviderUnavailable, post_json
-
-
-def completion(model, messages, timeout=90):
-    """Minimal replacement for litellm.completion (OpenAI-compatible APIs)."""
-    data = post_json(
-        model,
-        "chat/completions",
-        {"messages": messages},
-        timeout,
-    )
-    content = data["choices"][0]["message"].get("content")
-
-    return SimpleNamespace(
-        choices=[SimpleNamespace(message=SimpleNamespace(content=content))]
-    )
+from litellm import completion
+from litellm.exceptions import ServiceUnavailableError, Timeout
 
 
 def generate_text(system_prompt, user_prompt):
@@ -36,7 +22,7 @@ def generate_text(system_prompt, user_prompt):
             response = completion(
                 model=model,
                 messages=messages,
-                timeout=120,
+                timeout=90,
             )
 
             answer = response.choices[0].message.content
@@ -48,7 +34,7 @@ def generate_text(system_prompt, user_prompt):
 
             return answer.strip()
 
-        except ProviderUnavailable as error:
+        except (ServiceUnavailableError, Timeout) as error:
             if attempt == 1:
                 raise RuntimeError(
                     "The AI provider took too long to respond "
