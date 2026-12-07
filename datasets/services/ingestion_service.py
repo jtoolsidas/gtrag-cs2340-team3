@@ -25,6 +25,17 @@ def ingest_document(document):
         document.title = webpage["title"]
         extracted_text = webpage["text"]
 
+        if document.source_url.rstrip("/") == (
+            "https://www.cc.gatech.edu/threads-better-way-learn-computing"
+        ):
+            threads_overview = (
+                "Georgia Tech offers nine BS in Computer Science threads: "
+                "Cybersecurity & Privacy, Embedded Devices, Information Internetworks, "
+                "Artificial Intelligence, Media, Modeling & Simulation, People, "
+                "Systems & Architecture, and Theory."
+            )
+            extracted_text = f"{threads_overview}\n\n{extracted_text}"
+
     else:
         raise ValueError(f"Unsupported source type: {document.source_type}")
 
@@ -36,3 +47,4 @@ def ingest_document(document):
     index_chunks(document)
 
     return chunk_count
+

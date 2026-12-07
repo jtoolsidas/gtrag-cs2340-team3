@@ -1,11 +1,36 @@
 from django.test import TestCase
 from django.core.management import call_command
+from django.contrib.auth import get_user_model
+from django.urls import reverse
 from unittest.mock import patch
 
 from datasets.models import Dataset, Document
 from datasets.services.ingestion_service import ingest_document
 from datasets.services.text_chunker import split_text
+from datasets.services.vector_store import clear_vector_store
 from datasets.sources import GT_COC_DATASET_GROUPS
+
+
+User = get_user_model()
+
+
+class VectorStoreAdministrationTests(TestCase):
+    @patch("datasets.services.vector_store.collection")
+    def test_clear_vector_store_deletes_all_indexed_ids(self, collection):
+        collection.get.return_value = {"ids": ["chunk-1", "chunk-2"]}
+
+        clear_vector_store()
+
+        collection.get.assert_called_once_with(include=[])
+        collection.delete.assert_called_once_with(ids=["chunk-1", "chunk-2"])
+
+    @patch("datasets.services.vector_store.collection")
+    def test_clear_vector_store_skips_delete_when_empty(self, collection):
+        collection.get.return_value = {"ids": []}
+
+        clear_vector_store()
+
+        collection.delete.assert_not_called()
 
 
 class WebpageIngestionTests(TestCase):
@@ -40,7 +65,7 @@ class WebpageIngestionTests(TestCase):
         )
         self.assertEqual(chunk_count, document.chunks.count())
         extract_webpage_data.assert_called_once_with(document.source_url)
-        elf.assertEqual(document.title, "Registration | Example University")
+        self.assertEqual(document.title, "Registration | Example University")
 
     @patch(
         "datasets.management.commands.ingest_gt_sources.ingest_document",
@@ -142,3 +167,90 @@ class DatasetDeletionTests(TestCase):
         self.assertRedirects(response, "/datasets/")
         self.assertTrue(Dataset.objects.filter(id=self.dataset.id).exists())
         self.assertTrue(Document.objects.filter(id=self.document.id).exists())
+
+
+class KnowledgeBaseAdministrationTests(TestCase):
+    def setUp(self):
+        self.dataset = Dataset.objects.create(name="Knowledge base dataset")
+        self.document = Document.objects.create(
+            dataset=self.dataset,
+            title="Registration",
+            source_type="url",
+            source_url="https://example.edu/registration",
+        )
+        self.url = reverse("manage_knowledge_base")
+        self.staff = User.objects.create_user(
+            username="administrator",
+            password="test-password-123",
+            is_staff=True,
+        )
+
+    def test_controls_are_visible_only_to_staff(self):
+        response = self.client.get(reverse("chat"))
+        self.assertNotContains(response, "Knowledge Base Administration")
+
+        self.client.force_login(self.staff)
+        response = self.client.get(reverse("chat"))
+        self.assertContains(response, "Reload Knowledge Base")
+        self.assertContains(response, "Clear Knowledge Base")
+
+    def test_non_staff_cannot_manage_knowledge_base(self):
+        response = self.client.post(self.url, {"action": "clear"})
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/admin/login/", response.url)
+
+    @patch("datasets.views.clear_vector_store")
+    def test_clear_keeps_saved_documents(self, clear_vector_store):
+        self.client.force_login(self.staff)
+
+        response = self.client.post(
+            self.url,
+            {"action": "clear"},
+            follow=True,
+        )
+
+        self.assertContains(response, "The knowledge base was cleared")
+        clear_vector_store.assert_called_once_with()
+        self.assertTrue(Document.objects.filter(id=self.document.id).exists())
+
+    @patch("datasets.views.ingest_document")
+    @patch("datasets.views.clear_vector_store")
+    def test_reload_reprocesses_saved_documents(
+        self, clear_vector_store, ingest_document_mock
+    ):
+        self.client.force_login(self.staff)
+
+        response = self.client.post(
+            self.url,
+            {"action": "reload"},
+            follow=True,
+        )
+
+        self.assertContains(response, "Knowledge base reloaded from 1")
+        clear_vector_store.assert_called_once_with()
+        ingest_document_mock.assert_called_once_with(self.document)
+        self.document.refresh_from_db()
+        self.assertEqual(self.document.status, "indexed")
+        self.assertEqual(self.document.error_message, "")
+
+    @patch(
+        "datasets.views.ingest_document",
+        side_effect=ValueError("source is unavailable"),
+    )
+    @patch("datasets.views.clear_vector_store")
+    def test_reload_reports_failed_documents(
+        self, clear_vector_store, ingest_document_mock
+    ):
+        self.client.force_login(self.staff)
+
+        response = self.client.post(
+            self.url,
+            {"action": "reload"},
+            follow=True,
+        )
+
+        self.assertContains(response, "1 failed document(s): Registration")
+        self.document.refresh_from_db()
+        self.assertEqual(self.document.status, "failed")
+        self.assertEqual(self.document.error_message, "source is unavailable")
