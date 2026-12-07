@@ -21,7 +21,7 @@ User = get_user_model()
 
 
 class LLMServiceTests(TestCase):
-    @patch("chatbot.services.llm_service.completion")
+    @patch("litellm.completion")
     def test_default_model_uses_current_gemini_model(self, completion_mock):
         completion_mock.return_value = SimpleNamespace(
             choices=[
@@ -39,7 +39,32 @@ class LLMServiceTests(TestCase):
         self.assertEqual(answer, "Grounded answer")
         self.assertEqual(
             completion_mock.call_args.kwargs["model"],
-            "gemini/gemini-3.8-flash",
+            "gemini/gemini-3.5-flash-lite",
+        )
+
+    @patch("chatbot.services.llm_service.requests.post")
+    def test_direct_gemini_preserves_system_prompt_and_returns_answer(self, post):
+        from chatbot.services.llm_service import generate_text
+
+        post.return_value.status_code = 200
+        post.return_value.json.return_value = {
+            "candidates": [{"content": {"parts": [
+                {"text": "Internal reasoning", "thought": True},
+                {"text": "Grounded answer"},
+            ]}}],
+        }
+        with patch.dict(os.environ, {
+            "GEMINI_DIRECT": "1",
+            "GEMINI_API_KEY": "test-key",
+            "LLM_MODEL": "gemini/gemini-3.5-flash-lite",
+        }, clear=True):
+            answer = generate_text("Use only the sources.", "What is the deadline?")
+
+        self.assertEqual(answer, "Grounded answer")
+        self.assertEqual(post.call_args.kwargs["headers"], {"x-goog-api-key": "test-key"})
+        self.assertEqual(
+            post.call_args.kwargs["json"]["systemInstruction"],
+            {"parts": [{"text": "Use only the sources."}]},
         )
 
 
