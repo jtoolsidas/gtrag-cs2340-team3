@@ -16,9 +16,6 @@ staticfiles/
 # Environment variables
 .env
 
-# Chroma vector database
-chroma_db/
-
 # Uploaded documents
 media/
 
@@ -35,3 +32,5 @@ __pycache__/
 # Local databases
 db.sqlite3
 chroma_db/
+
+vector_db/
