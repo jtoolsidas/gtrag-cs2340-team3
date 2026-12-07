@@ -73,11 +73,11 @@ class GroundedResponseIntentTests(SimpleTestCase):
             "Response style (explanation)",
             generate_text.call_args.args[0],
         )
-
+    @patch("chatbot.services.grounded_response.is_out_of_scope", return_value=False)
     @patch("chatbot.services.grounded_response.generate_text")
     @patch("chatbot.services.grounded_response.search_chunks", return_value=[])
     def test_missing_evidence_keeps_fallback_and_skips_generation(
-        self, search_chunks, generate_text
+        self, search_chunks, generate_text, _scope
     ):
         response = generate_grounded_response(
             "Write a poem about registration.",

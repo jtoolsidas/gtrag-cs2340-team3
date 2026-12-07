@@ -162,6 +162,13 @@
         summary { cursor: pointer; color: #105982; margin-top: 5px; font-size: .85rem; }
         details p { margin-top: 8px; color: var(--muted); font-size: .85rem; white-space: pre-wrap; }
 
+        .message.out_of_scope .message-body,
+        .message.insufficient_evidence .message-body {
+            border-left: 4px solid #b3a369;
+            padding-left: 12px;
+        }           
+        .message-notice { margin: 0 0 4px; font-size: .8rem; font-weight: 700; color: #7a6a2c; }
+
         @media (min-width: 1150px) {
             .workspace.has-sources { grid-template-columns: minmax(0, 1fr) minmax(200px, 240px); }
         }
@@ -211,8 +218,13 @@
                 <section class="conversation" aria-label="Conversation">
                     <div class="chat-window" id="chat-window" tabindex="0" role="region" aria-label="Chat messages">
                         {% for message in history %}
-                            <div class="message {{ message.role }}">
+                            <div class="message {{ message.role }}{% if message.status and message.status != 'answered' %} {{ message.status }}{% endif %}">
                                 <p class="message-label">{% if message.role == "user" %}You{% else %}Assistant{% endif %}</p>
+                                {% if message.status == "out_of_scope" %}
+                                    <p class="message-notice">Outside supported scope</p>
+                                {% elif message.status == "insufficient_evidence" %}
+                                    <p class="message-notice">Couldn't verify this answer</p>
+                                {% endif %}
                                 <div class="message-body">{{ message.content|linebreaksbr }}</div>
                             </div>
                         {% empty %}
